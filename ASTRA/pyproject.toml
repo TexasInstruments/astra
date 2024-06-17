@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=59.6.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name =  "astra"
+dynamic = ["version"]
+description = "ASTRA Framework for "
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+keywords = ["astra", "testing", "development"]
+authors = [
+    {name = "Kartik Shekhar Sahasrabudhe", email = "kartik@ti.com"},
+    {name = "Siddhart Bhat", email = "s-bhat1@ti.com"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: "
+]
