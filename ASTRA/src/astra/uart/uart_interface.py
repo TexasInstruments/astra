@@ -25,18 +25,24 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
     # * ---------USER KEYWORD METHODS
 
     @keyword('LOG UART PORT')
-    def log_uart_port(self, uart_port):
+    def log_uart_port(self):
         """Log the output from a particular port
 
-        Args:
-            uart_port (str): uart port on which all the logs to be collected
-
+        Returns:
+            str: Logs on the connected port
+        
         Usage:
-            LOG UART PORT(/dev/ttyUSB0) --
-                    Logs all values coming at /dev/ttyUSB0
+            LOG UART PORT
+
+                -- Collects and logs the output to the report.
+
+            -- Port to log on should be connected beforehand
+            -- Use the folowing to connect to port
+                "CONNECT TO UART PORT   |   /dev/ttyUSB0"
+                        -> connects to /dev/ttyUSB0
         """
-        temp_port = self.port
-        self.connect_to_uart_port(uart_port)
+        if self.port_init_status is False:
+            raise AssertionError("No port connected")
         lines = ''
         while True:
             status = self.file_descriptor_process.expect(
@@ -45,8 +51,8 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
                 break
             lines = lines + self.file_descriptor_process.before.decode() + \
                 self.file_descriptor_process.crlf.decode()
-        print(lines)
-        self.connect_to_uart_port(temp_port)
+        logger.info(lines)
+        return lines
 
     @keyword('CONNECT TO UART PORT')
     def connect_to_uart_port(self, port):
@@ -56,7 +62,11 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
             @param port: PORT Name in (Defaults to the bench file port)
 
         Usage:
-            connect_to_uart_port(port = /dev/ttyUSB0) -- connects to serial uart port /dev/ttyUSB0
+            CONNECT TO UART PORT   |   /dev/ttyUSB0
+                -- connects to serial uart port /dev/ttyUSB0
+            
+            CONNECT TO UART PORT    |   ${PORT}
+                -- connects to port defined in ${PORT}
         """
         self.port = port
         self.set_uart_port(self.port)
@@ -75,8 +85,11 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
             @param port: Disconnect the particular port and free the resource
 
         Usage:
-           disconnect_from_uart_port(port = /dev/ttyUSB0)
+           DISCONNECT FROM UART PORT    |   /dev/ttyUSB0
                 -- disconnects from serial uart port /dev/ttyUSB0
+        
+            DISCONNECT FROM UART PORT    |   ${PORT}
+                -- disconnects from serial uart port defined in ${PORT}
         """
         self.port = port
         self._disconnect_uart_port()
@@ -99,8 +112,12 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
             @param rtscts (bool, optional): Flow control rtscts. Defaults to False.
 
         Usage:
-            set_uart_port(port = /dev/ttyUSB0, baudrate= 115200)
-                    -- connect to uart port with baudrate 115200
+            SET UART PORT   |   ${PORT}
+                    -- set to uart port ${PORT}
+            
+            SET UART PORT   |   /dev/ttyUSB0    |   9600    |   8
+                    -- set /dev/ttyUSB0 to baud rate 9600 with 8 bytesize
+                    -- rest values are taken as defaults 
         """
         self.port = port
         self.baudrate = baudrate
@@ -119,6 +136,9 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
     def expect_string_at_uart_port(
             self, expected_string, timeout: float = 10.0):
         """Check for the expected string (case-sensitive)
+            
+            NOTE: In case expected string is not found, it will print whatever
+                is logged on the uart port.
 
         Return Info status log:
             0 - successfully found the string
@@ -130,8 +150,12 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
             @param timeout (seconds, optional): Timeout. Defaults to 10.0 secs.
 
         Usage:
-            expect_string_at_uart_port("Expected String",timeout = 15)
-                -- search for literal 'Expected String' within 15 seconds
+            EXPECT STRING AT UART PORT  |   "All tests passes"
+                -- search for literal 'All tests passes' within 15 seconds
+            
+            EXPECT STRING AT UART PORT  |   "hello world"  |   30
+                -- search for literal 'hello world' within 30 seconds
+            
         """
 
         try:
@@ -170,17 +194,20 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
         NOTE: Function sleeps for 0.2s to let the command take effect
 
         Args:
-            command_string (str): Command to send to the specific port
-            check_string (str): Check what string you need to see for confirmation. Defaults to none
-            timeout  (str): Timeout (s) for checking. Default to None
+            @param command_string (str): Command to send to the specific port
+            @param check_string (str): Check what string you need to see for confirmation. Defaults to none
+            @param timeout  (str): Timeout (s) for checking. Default to None
 
         Raises:
             Assertion Error: Connection issue
 
         Usage:
-            SEND COMMAND THROUGH UART    auto power on      DUT ON      50
-                            -- sends auto power on through uart   checks for DUT ON  string and
-                                        waits for 50 s
+            SEND COMMAND AND VERIFY |   auto power on   |   DUT ON  |   50
+                -- sends auto power on through uart   
+                    checks for DUT ON  string while waiting for 50 s
+            
+            SEND COMMAND AND VERIFY |   auto power on
+                -- sends auto power through uart
         """
         try:
             if not self.connect_flag or not self.port_init_status:

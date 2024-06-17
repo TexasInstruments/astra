@@ -16,7 +16,101 @@ from robot.result.model import TestSuite
 class JiraUtils(ListenerV3):
     """All the utilities for jira
     """
+    # * --------ROBOT FRAMEWORK INTERFACES
+
     ROBOT_AUTO_KEYWORDS = False
+
+    # * ---------USER KEYWORD METHODS
+
+    @keyword('JIRA FETCH TEST')
+    def jira_fetch_test(self, *args):
+        """The JIRA FETCH TEST keyword allows you to fetch data from JIRA issues/test cases
+           and utilise them to run tests.
+           Accepts multiple JIRA ids as arguments
+        
+        Returns:
+            list: List of jira test case data
+
+        Raises:
+            AssertionError: Fails if test id does not exist in JIRA
+
+        Usage:
+            JIRA FETCH TEST |   PTEST-5736  |   PTEST-1234
+                -- Fetches test cases PTEST-5736 and PTEST-1234
+                    and return list of the data in these test cases
+
+        """
+        self._verify_env_values()
+        self.test_list = args
+
+        for arg in args:
+            self.test_response_list.append(requests.request(
+                self.request_type,
+                self.config["JIRA_BASE_URL"] + "issue/" + str(arg),
+                auth=self.auth,
+                headers=self.headers,
+                timeout=self.jira_timeout
+            ))
+        for res in self.test_response_list:
+            if res.status_code == 200:
+                details_test_setup = res.json()['fields']['customfield_19800']
+                print(f"*INFO* : Test setup data: {details_test_setup} \n")
+            else:
+                raise AssertionError("Testcase not found!")
+
+        return self.test_response_list
+
+    @keyword('JIRA FETCH TEST RUN')
+    def jira_fetch_test_run(self, *args):
+        """The JIRA FETCH TEST RUN keyword allows you to fetch a "test run" instead of a normal test
+           and utilise them to run test cases.
+           Accepts multiple JIRA IDs are arguments
+        
+            Returns:
+                list: List of jira test run data
+
+           Raises:
+           AssertionError: Fails if test id does not exist in JIRA
+
+           Usage:
+            JIRA FETCH TEST |   PTEST-4404  |   PTEST-5740
+                -- Fetches test runs PTEST-4404 and PTEST-5740
+                    and return list of the data in these test runs
+
+        """
+        self._verify_env_values()
+        self.test_run_list = args
+
+        for arg in args:
+            self.test_run_response_list.append(requests.request(
+                self.request_type,
+                self.config["JIRA_BASE_URL"] + "issue/" + str(arg),
+                auth=self.auth,
+                headers=self.headers,
+                timeout=self.jira_timeout
+            ))
+        for res in self.test_run_response_list:
+            if res.status_code == 200:
+                print("*INFO* " + str(res.json()['fields']['description']))
+
+        return self.test_run_response_list
+
+    @keyword('JIRA UPDATE RESULTS')
+    def jira_update_results(self):
+        """The JIRA UPDATE RESULTS keyword allows you to update the results of the tests
+           to JIRA as a comment. Automatically adds comments to both tests and test runs.
+
+           Arguments:
+           No args taken, makes use of arguments supplied in the "JIRA FETCH" family of keywords
+           and appropriately updates the results
+
+           Usage:
+                JIRA UPDATE RESULTS
+                    -- updates results of the test case on JIRA 
+        """
+        self.update_results = True
+
+    # * ---------CLASS METHODS
 
     def __init__(self):
         self.config = dotenv_values(".env")
@@ -42,77 +136,7 @@ class JiraUtils(ListenerV3):
         self.comment_update_request_type = "POST"
         self.jira_timeout = 10
 
-    @keyword('JIRA FETCH TEST')
-    def jira_fetch_test(self, *args):
-        """The JIRA FETCH TEST keyword allows you to fetch data from JIRA issues/test cases
-           and utilise them to run tests.
-           Accepts multiple JIRA ids as arguments
-
-        Raises:
-            AssertionError: Fails if test id does not exist in JIRA
-
-        Usage:
-            JIRA FETCH TEST    PTEST-5736    PTEST-1234
-        """
-        self._verify_env_values()
-        self.test_list = args
-
-        for arg in args:
-            self.test_response_list.append(requests.request(
-                self.request_type,
-                self.config["JIRA_BASE_URL"] + "issue/" + str(arg),
-                auth=self.auth,
-                headers=self.headers,
-                timeout=self.jira_timeout
-            ))
-        for res in self.test_response_list:
-            if res.status_code == 200:
-                details_test_setup = res.json()['fields']['customfield_19800']
-                print(f"*INFO* : Test setup data: {details_test_setup} \n")
-            else:
-                raise AssertionError("Testcase not found!")
-
-    @keyword('JIRA FETCH TEST RUN')
-    def jira_fetch_test_run(self, *args):
-        """The JIRA FETCH TEST RUN keyword allows you to fetch a "test run" instead of a normal test
-           and utilise them to run test cases.
-           Accepts multiple JIRA IDs are arguments
-
-           Raises:
-           AssertionError: Fails if test id does not exist in JIRA
-
-           Usage:
-           JIRA FETCH TEST    PTEST-4404    PTEST-5740
-
-        """
-        self._verify_env_values()
-        self.test_run_list = args
-
-        for arg in args:
-            self.test_run_response_list.append(requests.request(
-                self.request_type,
-                self.config["JIRA_BASE_URL"] + "issue/" + str(arg),
-                auth=self.auth,
-                headers=self.headers,
-                timeout=self.jira_timeout
-            ))
-        for res in self.test_run_response_list:
-            if res.status_code == 200:
-                print("*INFO* " + str(res.json()['fields']['description']))
-
-    @keyword('JIRA UPDATE RESULTS')
-    def jira_update_results(self):
-        """The JIRA UPDATE RESULTS keyword allows you to update the results of the tests
-           to JIRA as a comment. Automatically adds comments to both tests and test runs.
-
-           Arguments:
-           No args taken, makes use of arguments supplied in the "JIRA FETCH" family of keywords
-           and appropriately updates the results
-
-           Usage:
-           JIRA UPDATE RESULTS
-        """
-        self.update_results = True
+    # * ---------PRIVATE METHODS
 
     def _verify_env_values(self):
 
@@ -153,6 +177,8 @@ class JiraUtils(ListenerV3):
                 timeout=self.jira_timeout
             ))
 
+    # * ---------LISTNER METHODS
+
     def end_test(self, data: TestSuite, result: TestSuite):
         """
             Listener which runs when the test ends
@@ -174,6 +200,3 @@ class JiraUtils(ListenerV3):
                         "*INFO* Testcase(s) updated successfully with test run information!")
                 else:
                     raise AssertionError("Error while updating testcase(s)")
-
-        else:
-            print("*INFO* Exiting without updating results on JIRA")

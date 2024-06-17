@@ -33,7 +33,12 @@ class Dut(UartInterface):
             @param timeout (int):  timeout for the flasher. Defaults to 10 min
 
             Usage:
-                flash_through_uart(file_path=/home/binary.out, timeout=10)
+                DUT.FLASH THROUGH UART  |   /home/app.tifs  |   2
+                    -- Flashes "/home/app.tifs" file onto DUT within a timelimit of 2 min
+                
+                DUT.FLASH THROUGH UART  |   ${TIFS_FILE_PATH}
+                    -- Flashes file mentioned in the TIFS_FILE_PATH variable within a timelimit
+                        of 10 min (default)
         """
         self.expect_string_at_uart_port("CCCC")
         flash_status = self._send_file_with_xmodem(file_path=file_path,timeout=timeout)
