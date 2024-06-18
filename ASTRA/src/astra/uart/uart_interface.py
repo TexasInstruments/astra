@@ -195,7 +195,8 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
 
         Args:
             @param command_string (str): Command to send to the specific port
-            @param check_string (str): Check what string you need to see for confirmation. Defaults to none
+            @param check_string (str): Check what string you need to see for confirmation. 
+                        Defaults to none
             @param timeout  (str): Timeout (s) for checking. Default to None
 
         Raises:

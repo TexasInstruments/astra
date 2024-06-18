@@ -4,16 +4,44 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name =  "astra"
-dynamic = ["version"]
-description = "ASTRA Framework for "
-requires-python = ">=3.10"
+version = "0.0.1"
+description = "ASTRA Framework for Testing"
+
 license = {file = "LICENSE"}
-keywords = ["astra", "testing", "development"]
+readme = "README.md"
+
+keywords = ["astra", "testing", "development","CI/CD pipeline"]
+
 authors = [
     {name = "Kartik Shekhar Sahasrabudhe", email = "kartik@ti.com"},
     {name = "Siddhart Bhat", email = "s-bhat1@ti.com"}
 ]
+
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Intended Audience :: "
+    "Intended Audience :: Deveopers",
+    "Topics ::  Software Testing    ::  Testing Automation",
+    "Programming Language :: Python :: 3.10"
 ]
+
+requires-python = ">=3.10"
+
+dependencies = [
+    "robotframework==7.0",
+    "robotframework-ride==2.0.8.1",
+    "wxPython @ https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-22.04/wxPython-4.2.1-cp310-cp310-linux_x86_64.whl",
+    "xmodem==0.4.7",
+    "requests==2.31.0",
+    "python-dotenv==1.0.1",
+    "pyserial==3.5",
+    "jira==3.8.0",
+    "pexpect==4.9.0"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"] 
+include = ["*.json"]
+exclude = [] 
+
+[tool.setuptools]
+include-package-data = true
