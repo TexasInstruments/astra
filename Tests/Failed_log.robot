@@ -1,0 +1,17 @@
+*** Settings ***
+Resource    Resources.resource
+Test Setup        TEST CASE SETUP ENVIRONMENT
+Test Teardown     TEST CASE TEARDOWM ENVIRONMENT
+
+
+
+*** Test Cases ***
+FAILED FLASH IMAGE
+    [Tags]    FAILED FLASH IMAGE
+    DUT.FLASH THROUGH UART    ${BINARY_FILE_PATH}
+    DUT.EXPECT STRING AT UART PORT    Waiting for tifs.bin ...
+    DUT.FLASH THROUGH UART    ${TIFFS_FILE_PATH}
+    DUT.EXPECT STRING AT UART PORT    Waiting for multicore app ...
+    DUT.FLASH THROUGH UART    ${APP_IMAGE_FILE_PATH}
+    DUT.EXPECT STRING AT UART PORT    WRONG PROMPT    10
+

@@ -231,7 +231,7 @@ class AutomationHeader(UartInterface):
             dict: Dictionary containing the configuration of the DUT
         """
         current_dir = os.path.dirname(os.path.abspath(__file__))
-        relative_board_path = '../Boards'
+        relative_board_path = '../boards'
         boards_folder_path = os.path.join(current_dir, relative_board_path)
         extension = 'json'
         board_file = os.path.join(

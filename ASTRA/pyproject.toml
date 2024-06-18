@@ -35,13 +35,12 @@ dependencies = [
     "python-dotenv==1.0.1",
     "pyserial==3.5",
     "jira==3.8.0",
-    "pexpect==4.9.0"
+    "pexpect==4.9.0",
+    "robotframework-dependencylibrary==4.0.1",
+    "PyYAML==6.0.1"
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"] 
 include = ["*.json"]
-exclude = [] 
-
-[tool.setuptools]
-include-package-data = true
+exclude = []
