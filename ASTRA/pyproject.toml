@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name =  "astra"
-version = "0.0.1"
+version = "1.0.0"
 description = "ASTRA Framework for Testing"
 
 license = {file = "LICENSE"}
@@ -40,7 +40,13 @@ dependencies = [
     "PyYAML==6.0.1"
 ]
 
+[options]
+include_package_data = ["True"]
+
 [tool.setuptools.packages.find]
-where = ["src"] 
-include = ["*.json"]
+where = ["src"]
+include = ["*"]
 exclude = []
+
+[tool.setuptools.package-data]
+astra = ["**/*.json"]
