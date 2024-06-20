@@ -4,33 +4,30 @@ ASTRA(**A**utomated **S**ystem **T**est **R**obot **A**pplication) is an automat
 
 Astra makes use of the highly extensible [Robot Framework](https://robotframework.org/) and [RIDE](https://github.com/robotframework/RIDE) and a *rich ecosystem of libraries and keywords* in order to run.
 
-To install astra, go straight to [installation](#installation-and-usage) !
 
 ### Key Advantages 
-- [x] User friendly interface
-- [x] Robust result reporting
-- [x] Seamless integration with existing environments and pipelines
-- [x] Collaborative test case designing 
+- User friendly interface
+- Robust result reporting
+- Seamless integration with existing environments and pipelines
+- Collaborative test case designing 
 
 ### Key Features
-- [x] Communicate with DUT through UART port(s)
+- Communicate with DUT through UART port(s)
     - Perform **RTOS and Linux** tests
     - Flash binaries and check results
-- [x] Perform stress testing using FOR loops
-- [x] Conditionally run tests
-- [x] Communicate with Automation Header(through UART) to control the DUT
-- [x] Fetch and update testcase results on JIRA
+- Perform stress testing using FOR loops
+- Conditionally run tests
+- Communicate with Automation Header(through UART) to control the DUT
+- Fetch and update testcase results on JIRA
 
 
 ## Installation and usage
 
-<mark>It is recommended to create a virtual environment and install astra within the environment</mark> . To install astra inside a virtual environment, go [here](#creating-a-python-virtual-environment)
+<mark>It is recommended to create a virtual environment and install astra within the environment</mark> . 
 
-To install ASTRA, simply do :
+You may choose not to do so and install astra directly by doing `pip install astra` 
 
-`pip install astra`
-
-**_NOTE_** : ASTRA will be added to your dist-packages directory if a virtual environment is not used.
+To install astra inside a virtual environment, follow the below steps. 
 
 
 ### Creating a python virtual environment
