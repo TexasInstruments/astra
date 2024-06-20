@@ -135,8 +135,7 @@ class JiraUtils(ListenerV3):
             print(f"*INFO* URL updated from {old_url} to {new_url}")
         except Exception as e:
             raise AssertionError(
-                "Error while updating JIRA BASE URL, verify your input URL string")
-
+                "Error while updating JIRA BASE URL, verify your input URL string") from e
     @keyword('JIRA UPDATE USER ID')
     def jira_update_user_id(self, new_user_id: str):
         """The JIRA UPDATE USER ID keyword allows you to update the USER ID which is 
@@ -156,7 +155,7 @@ class JiraUtils(ListenerV3):
             print(
                 f"*INFO* User ID updated from {old_user_id} ti {new_user_id}")
         except Exception as e:
-            raise AssertionError("Error while updating JIRA USER ID")
+            raise AssertionError("Error while updating JIRA USER ID") from e
 
     @keyword('JIRA UPDATE API KEY')
     def jira_update_api_key(self, new_api_key: str):
@@ -180,12 +179,13 @@ class JiraUtils(ListenerV3):
         try:
             self.config["JIRA_API_KEY"] = new_api_key
         except Exception as e:
-            raise AssertionError("Error while updating JIRA API KEY")
+            raise AssertionError("Error while updating JIRA API KEY") from e
 
     # * ---------CLASS METHODS
 
     def __init__(self):
-        self.config = {"JIRA_BASE_URL": "https://jira.itg.ti.com/rest/api/2/", "JIRA_USER_ID": "a0510831",
+        self.config = {"JIRA_BASE_URL": "https://jira.itg.ti.com/rest/api/2/",
+                       "JIRA_USER_ID": "a0510831",
                        "JIRA_API_KEY": "CaMFuPagMK3E2GNkQ2vF7m1Sj4iivBPyUexPpc"}
 
         self.update_results = False
@@ -223,15 +223,17 @@ class JiraUtils(ListenerV3):
 
         if verify.status_code == 404:
             raise AssertionError(
-                """Fetching testcase(s) from JIRA failed as the base URL 
-                                is not a valid base URL for JIRA. Ensure that the URL is reachable
-                                in your network. Change the base URL using the JIRA UPDATE BASE URL keyword
+                """Fetching testcase(s) from JIRA failed as the base URL
+                                is not a valid base URL for JIRA.
+                                Ensure that the URL is reachable in your network.
+                                Change the base URL using the JIRA UPDATE BASE URL keyword
                                 and try again""")
         elif verify.status_code == 401:
             raise AssertionError(
                 """Fetching testcase(s) from JIRA failed as user credentials
                                  specified in the object is not valid. Recheck your user id and 
-                                 JIRA API key. Update them if necessary using the JIRA UPDATE USER ID
+                                 JIRA API key. 
+                                 Update them if necessary using the JIRA UPDATE USER ID
                                  and JIRA UPDATE API KEY keywords respectively.
                                  """)
         elif verify.status_code == 400:
