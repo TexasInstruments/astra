@@ -41,6 +41,9 @@ dependencies = [
     'PyYAML >=6.0, <6.0.1'
 ]
 
+[project.scripts]
+astra = "astra.run_scripts.astra:main"
+sample = "astra.run_scripts.astra_sample_download:main"
 
 [project.gui-scripts]
 astra = "astra.run_scripts.astra:main"
