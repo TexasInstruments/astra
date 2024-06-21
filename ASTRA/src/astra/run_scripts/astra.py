@@ -7,8 +7,8 @@ def main():
     """
     Main function to call ride.py
     """
-    subprocess.call(['ride.py'])
+    ride = subprocess.Popen(['ride.py'], shell=True)
+    ride.communicate()
 
 if __name__ == "__main__":
     main()
-    
