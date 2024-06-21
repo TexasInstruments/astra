@@ -7,8 +7,11 @@ def main():
     """
     Main function to call ride.py
     """
-    ride = subprocess.Popen(['ride.py'], shell=True)
-    ride.communicate()
+    with subprocess.Popen(["echo Opening astra GUI...."], shell=True) as echo:
+        echo.communicate()
+
+    with subprocess.Popen(['ride.py'], shell=True) as ride:
+        ride.communicate()
 
 if __name__ == "__main__":
     main()
