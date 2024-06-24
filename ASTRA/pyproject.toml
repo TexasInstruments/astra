@@ -38,6 +38,7 @@ dependencies = [
     'jira >=3.8.0',
     'pexpect >=4.9.0',
     'robotframework-dependencylibrary >=4.0.1',
+    'robotframework-sshlibrary >=3.8.0',
     'PyYAML >=6.0.1'
 ]
 
