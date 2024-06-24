@@ -1,0 +1,2 @@
+_VARIABLE = 'VALUE'
+

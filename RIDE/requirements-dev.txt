@@ -1,0 +1,16 @@
+setuptools >= 65.5.1
+mockito
+invoke
+github3.py
+memory-profiler
+pylint
+pytest
+coverage
+pytest-cov
+pytest-order
+# To make a relase you need asciidoc3 (a2x3)
+# asciidoc3
+# Include also normal project requirements.
+-r requirements.txt
+
+requests>=2.32.0 # not directly required, pinned by Snyk to avoid a vulnerability
