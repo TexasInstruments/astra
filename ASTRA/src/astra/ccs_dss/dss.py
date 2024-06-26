@@ -31,9 +31,10 @@ class DSS:
         self.session = None
         self.ccs_log = None
         self.timeout = None        
-        #Below objects required while executing the binary 
+        #Below members are required while executing the binary 
         self.dss_execute_obj = None
         self.debugger_object = None
+        self.debug_session_object = None
 
     @keyword('CONFIGURE')
     def configuration(self,ccxml_path : str, output_file_path : str, cpu_name : str,debug_probe_name : str, ccs_log_path : str, timeout = 45):
@@ -88,10 +89,10 @@ class DSS:
             print("*INFO*== Open Session is " + self.session + " ==\n")
 
             print("*INFO* Attempting to create a fresh debug session with the created debugger")
-            debug_session_object = self.debugger_object.openSession(self.session)
-            print(f"*INFO* Debug session object : {debug_session_object}")
+            self.debug_session_object = self.debugger_object.openSession(self.session)
+            print(f"*INFO* Debug session object : {self.debug_session_object}")
 
-            self.dss_execute_obj.set_current_session(debug_session_object)
+            self.dss_execute_obj.set_current_session(self.debug_session_object)
 
             print(f"*INFO* Attempting to connect to the core : {self.cpu}")
             self.dss_execute_obj.connect_target()
@@ -99,18 +100,34 @@ class DSS:
 
             print("*INFO* Resetting the core")
             self.dss_execute_obj.reset()
-            self.dss_execute_obj.begin_cio_logging(debug_session_object, self.ccs_log)
+            self.dss_execute_obj.begin_cio_logging(self.debug_session_object, self.ccs_log)
 
             print("*INFO* Attempting to load output file to core...")
             self.dss_execute_obj.load_program(self.flash_file)
+
+            self.dss_execute_obj.end_cio_logging(self.debug_session_object)
         
         except:
             raise AssertionError("Failure occurred while loading program :(")
         
-        #!INSUFFICIENT ERROR HANDLING, JTAG PROBE CONNECTION IS NOT RESET
+        #!INSUFFICIENT ERROR HANDLING, CHECK WHEN DUT IS TURNED OFF
 
+    @keyword('DEBUGGER TERMINATE')
+    def debugger_terminate(self):
+        self.dss_execute_obj.shutdown(self.debug_session_object, self.debugger_object)
 
+    @keyword('SET BREAKPOINT')
+    def set_breakpoint(self, breakpoint : str):     #!DIFFERENT INPUT METHODS TO SET BREAKPOINTS?
+        
+        if((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
+            bp = self.dss_execute_obj.add_breakpoint(breakpoint)
+        else:
+            raise AssertionError("*ERROR* Debugger has not been configured properly, or has not been connected to the core via the JTAG probe")
 
+    @keyword('RESUME')
+    def resume(self):
+        #!How to check if program is loaded or not? only then can run() be called
+        pass
 
 # dss_execute_obj, debugger_object
     # @keyword('SET CCXML PATH')
@@ -127,3 +144,4 @@ testrun.configuration("/home/platsw/ti/CCSTargetConfigurations/am64x_evm_gp_2.cc
 )
 testrun.connect_to_debugger()
 testrun.debugger_load_program()
+testrun.debugger_terminate()
