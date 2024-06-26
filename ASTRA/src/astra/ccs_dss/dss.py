@@ -30,7 +30,10 @@ class DSS:
         self.debug_probe = None
         self.session = None
         self.ccs_log = None
-        self.timeout = None         #? Is this used?
+        self.timeout = None        
+        #Below objects required while executing the binary 
+        self.dss_execute_obj = None
+        self.debugger_object = None
 
     @keyword('CONFIGURE')
     def configuration(self,ccxml_path : str, output_file_path : str, cpu_name : str,debug_probe_name : str, ccs_log_path : str, timeout = 45):
@@ -43,7 +46,7 @@ class DSS:
         self.ccs_log = ccs_log_path
         self.timeout = timeout
 
-    @keyword('CONNECT TO DEBUGGER')
+    @keyword('DEBUGGER CREATE')
     def connect_to_debugger(self):
         #created port_no, initialises java gateway, starts java-python gateway server,
         # creates debugger by connecting through the java gateway and then does the getServer("DebugServer.1")
@@ -56,28 +59,60 @@ class DSS:
             print(f"*INFO* Py4J gateway port number : {self.gateway_port_number} ")
             # dss_obj = dss_interface.DSSExecuteTestcase()
             # dss_execute_obj = dss_obj.start_java_gateway(self.gateway_port_number)
-            dss_execute_obj = dss_interface.DSSExecuteTestcase(int(self.gateway_port_number))
-            print(f"*INFO* DSS Class instance :{dss_execute_obj}")
+            self.dss_execute_obj = dss_interface.DSSExecuteTestcase(int(self.gateway_port_number))
+            print(f"*INFO* DSS Class instance :{self.dss_execute_obj}")
 
             print("*INFO* Attempting to start PythonGatewayServer")
-            gateway_status = dss_execute_obj.start_gateway(self.gateway_port_number)
+            gateway_status = self.dss_execute_obj.start_gateway(self.gateway_port_number)
 
             if(gateway_status == 50):
                 raise Exception("*ERROR*Error while starting PythonGatewayServer! Verify that you $CLASSPATH is corrent")
 
             print("*INFO* Attempting to create the debugger")
-            debugger_object = dss_execute_obj.create_debugger(int(self.timeout))
+            self.debugger_object = self.dss_execute_obj.create_debugger(int(self.timeout))
 
-            if(debugger_object is None):
+            if(self.debugger_object is None):
                 raise Exception("*ERROR* Error while creating the debugger object")
             
             print("*INFO* Attempting to configure the created debugger")
-            dss_execute_obj.config_debugger(debugger_object,self.ccxml)
+            self.dss_execute_obj.config_debugger(self.debugger_object,self.ccxml)
         except:
             raise AssertionError("Failure occured! :(")
-
         
+        print("*INFO* Successfully created and configured the Debugger!")
 
+    @keyword('DEBUGGER LOAD PROGRAM')
+    def debugger_load_program(self):
+
+        try:
+            print("*INFO*== Open Session is " + self.session + " ==\n")
+
+            print("*INFO* Attempting to create a fresh debug session with the created debugger")
+            debug_session_object = self.debugger_object.openSession(self.session)
+            print(f"*INFO* Debug session object : {debug_session_object}")
+
+            self.dss_execute_obj.set_current_session(debug_session_object)
+
+            print(f"*INFO* Attempting to connect to the core : {self.cpu}")
+            self.dss_execute_obj.connect_target()
+            print(f"*INFO* Successfully connected to core : {self.cpu}")
+
+            print("*INFO* Resetting the core")
+            self.dss_execute_obj.reset()
+            self.dss_execute_obj.begin_cio_logging(debug_session_object, self.ccs_log)
+
+            print("*INFO* Attempting to load output file to core...")
+            self.dss_execute_obj.load_program(self.flash_file)
+        
+        except:
+            raise AssertionError("Failure occurred while loading program :(")
+        
+        #!INSUFFICIENT ERROR HANDLING, JTAG PROBE CONNECTION IS NOT RESET
+
+
+
+
+# dss_execute_obj, debugger_object
     # @keyword('SET CCXML PATH')
     # def set_ccxml_path(self, path : str):
 
@@ -91,3 +126,4 @@ testrun.configuration("/home/platsw/ti/CCSTargetConfigurations/am64x_evm_gp_2.cc
                   "ccs_test.log",
 )
 testrun.connect_to_debugger()
+testrun.debugger_load_program()
