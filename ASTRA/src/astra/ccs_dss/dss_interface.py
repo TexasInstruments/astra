@@ -1,15 +1,16 @@
-### Author: Kalaivani Kalimuthu
+# Author: Kalaivani Kalimuthu
 
-import os,sys
+import os
+import sys
 import time
 import subprocess
 import traceback
 import random
 from py4j.java_gateway import JavaGateway, GatewayParameters
 
-RET_SUCCESS = 0             #Return value for Function Pass
-RET_FAIL = 1                #Return value for Function Fail
-ERR_CRITICAL_ERROR = 50     #Critical Error
+RET_SUCCESS = 0  # Return value for Function Pass
+RET_FAIL = 1  # Return value for Function Fail
+ERR_CRITICAL_ERROR = 50  # Critical Error
 
 # MCPITF_CLASSPATH="/usr/local/share/py4j/py4j0.10.9.2.jar:/home/kalaivani/ti/ccs1250/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/kalaivani/ti/ccs1250/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/kalaivani/ti/ccs1250/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/kalaivani/jupyter/Kalai/"
 # MCPITF_CCS_JRE_PATH="/home/kalaivani/ti/ccs1250/ccs/eclipse/jre/bin"
@@ -19,7 +20,6 @@ ERR_CRITICAL_ERROR = 50     #Critical Error
 MCPITF_CLASSPATH = "/usr/local/staf/lib/JSTAF.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/usr/local/staf/lib/JSTAF.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar"
 MCPITF_CCS_JRE_PATH = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin"
 XDCTOOLS_JAVA_HOME = "/home/platsw/ti/ccs1271/ccs/eclipse/jre"
-
 
 
 def get_port_number():
@@ -45,6 +45,7 @@ def get_port_number():
 
     return port_no
 
+
 def execute_subprocess_cmd(cmd):
     """!
     This function run a subprocess command
@@ -52,9 +53,9 @@ def execute_subprocess_cmd(cmd):
     @return return_val : Return value of the command
     @return result_log : Execution log of the command
     """
-    result_pipe = subprocess.Popen(cmd, shell=True,\
-                     stdin=subprocess.PIPE, stdout=subprocess.PIPE,\
-                     stderr=subprocess.STDOUT)
+    result_pipe = subprocess.Popen(cmd, shell=True,
+                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT)
     result_log = result_pipe.communicate()[0]
     result_pipe.poll()
     return_val = result_pipe.returncode
@@ -62,6 +63,7 @@ def execute_subprocess_cmd(cmd):
     result_log = result_log.strip()
     sys.stdout.flush()
     return (return_val, result_log)
+
 
 class DSSExecuteTestcase(object):
     """!
@@ -72,7 +74,6 @@ class DSSExecuteTestcase(object):
     gateway = None
 
     def __init__(self, port_no):
-    # def __init__(self):
         """!
             Initialization method for DSSExecuteTestcase class.
             Uses Port no for opening Py4J Gateway.
@@ -80,9 +81,11 @@ class DSSExecuteTestcase(object):
             @param port_no: Port number for Py4J Gateway server
             @return None
         """
+        self.java_pythongateway_process = None
         # Start Java Gateway.
         print('Init Call of DSSExecuteTestcase Class')
-        self.gateway = JavaGateway(gateway_parameters=GatewayParameters(port=port_no))
+        self.gateway = JavaGateway(
+            gateway_parameters=GatewayParameters(port=port_no))
         # print("Java gateway creation removed from __init__")
         #!DEBUG STATEMENT
         print("Java Gateway created!")
@@ -97,12 +100,14 @@ class DSSExecuteTestcase(object):
         print("Deleting DSSExecuteTestcase object and releasing the resources.")
         pass
         # self.shutdown()
-    
-    def start_java_gateway(self,port_no):
+
+    def start_java_gateway(self, port_no):
         try:
-            self.gateway = JavaGateway(gateway_parameters=GatewayParameters(port=port_no))
-        except :
-            print("*ERROR* Failure occurred while creating Gateway from Python to Java Server using Py4J")
+            self.gateway = JavaGateway(
+                gateway_parameters=GatewayParameters(port=port_no))
+        except:
+            print(
+                "*ERROR* Failure occurred while creating Gateway from Python to Java Server using Py4J")
 
     def start_gateway(self, port_no):
         """!
@@ -118,11 +123,13 @@ class DSSExecuteTestcase(object):
         #!DEBUG STATEMENT
         print("Inside start_gateway() before running java cmd")
         # Start Py4J Gateway server
-        cmd = "\"%s/java\" -cp \"%s\" StartPythonGateway %s &" %(MCPITF_CCS_JRE_PATH, MCPITF_CLASSPATH, str(port_no))
-        #cmd = "/home/platsw/ti/ccs1210/ccs/eclipse/jre/bin/java -cp /usr/local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/stp/test_suites/ccs/dss/ StartPythonGateway " + str(port_no)
-        cmd = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp  /home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/ StartPythonGateway " + str(port_no)
+        cmd = "\"%s/java\" -cp \"%s\" StartPythonGateway %s &" % (
+            MCPITF_CCS_JRE_PATH, MCPITF_CLASSPATH, str(port_no))
+        # cmd = "/home/platsw/ti/ccs1210/ccs/eclipse/jre/bin/java -cp /usr/local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/stp/test_suites/ccs/dss/ StartPythonGateway " + str(port_no)
+        cmd = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp  /home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/ StartPythonGateway " + \
+            str(port_no)
         try:
-            subprocess.Popen(cmd, shell=True)
+            self.java_pythongateway_process = subprocess.Popen(cmd, shell=True)
 
         except subprocess.CalledProcessError:
             # If error then print error message and assign ret_val to
@@ -155,7 +162,7 @@ class DSSExecuteTestcase(object):
         # Py4J gateway error and print the error message
         print("Error: Py4J Gateway server not started within time limit (20 secs).\n")
         return ERR_CRITICAL_ERROR
-    
+
     def end_gateway(self):
         """!
             This function shuts down the Python Gateway Server.
@@ -166,7 +173,7 @@ class DSSExecuteTestcase(object):
         # Shuts down Python Gateway Server.
         print('Ending the gateway server.')
         self.gateway.shutdown()
-        
+
     def get_gateway_status(self):
         """!
             This function returns status of python Gateway server.
@@ -180,13 +187,13 @@ class DSSExecuteTestcase(object):
             pygw_status = self.gateway.entry_point.getPythonGatewayStatus()
         except Exception:
             #!DEBUG STATEMENT
-            print(f"Status of gateway.entry_point.getpythonstatus() is {pygw_status}")
+            print(
+                f"Status of gateway.entry_point.getpythonstatus() is {pygw_status}")
             # If exception then status is not available, return 1 means failure.
             pygw_status = RET_FAIL
 
         # return status
         return pygw_status
-
 
     def create_debugger(self, timeout):
         """!
@@ -202,7 +209,7 @@ class DSSExecuteTestcase(object):
         try:
             # Get Debugger.
             script = self.gateway.jvm.com.ti.ccstudio.scripting.environment.\
-                        ScriptingEnvironment.instance()
+                ScriptingEnvironment.instance()
             debugger_object = script.getServer("DebugServer.1")
 
             # Set execution timeout. API takes argument as mSec.
@@ -229,7 +236,7 @@ class DSSExecuteTestcase(object):
 
         # return Debugger object
         return debugger_object
-    
+
     def config_debugger(self, debugger_object, ccxml):
         """!
             This function configures the Debug Server for the given
@@ -251,10 +258,10 @@ class DSSExecuteTestcase(object):
         """
         # Stop Debugger.
         debugger_object.stop()
-        
+
     def open_debug_session(self, debugger_object):
         pass
-    
+
     def terminate_debug_session(self, debug_session_object):
         """!
             This function terminates the Debug Server Session.
@@ -264,7 +271,7 @@ class DSSExecuteTestcase(object):
         """
         # Terminate Debug session
         debug_session_object.terminate()
-        
+
     def set_current_session(self, debug_session_object):
         """!
             This function configures the debug session to the specified debug object.
@@ -285,7 +292,7 @@ class DSSExecuteTestcase(object):
         """
         # Sets Default Response for any dialog
         debugger_object.setDefaultDialogResponse("Update")
-        
+
     def connect_target(self):
         """!
             This function helps to connect the target.
@@ -297,7 +304,6 @@ class DSSExecuteTestcase(object):
         self.gateway.entry_point.getTarget().connect()
 
     def disconnect_target(self):
-
         """!
             This function helps to disconnect the target.
 
@@ -341,7 +347,7 @@ class DSSExecuteTestcase(object):
         """
         # Remove all breakpoints.
         self.gateway.entry_point.getBreakpoint().removeAll()
-        
+
     def load_program(self, binary_path):
         """!
            This function loads an executable file onto current target/CPU.
@@ -351,7 +357,6 @@ class DSSExecuteTestcase(object):
         """
         # Load test case binary.
         self.gateway.entry_point.getMemory().loadProgram(binary_path)
-
 
     def run(self):
         """!
@@ -383,7 +388,7 @@ class DSSExecuteTestcase(object):
         """
         # Run the target.
         self.gateway.entry_point.getTarget().runAsynch()
-        
+
     def restart(self):
         """!
             This function issues a restart command to the target.
@@ -438,7 +443,7 @@ class DSSExecuteTestcase(object):
         """
         # Halt the target.
         self.gateway.entry_point.getTarget().waitForHalt()
-        
+
     def read_global_variable(self, expression):
         """!
             This function Evaluate a C expression or GEL command to
@@ -480,12 +485,11 @@ class DSSExecuteTestcase(object):
 
         # Return the result
         return ret_val
-    
-    def new_read_memory(self,location,count,bitSize):
-        log_buf = self.gateway.entry_point.getMemory().read(location,count,bitSize)
+
+    def new_read_memory(self, location, count, bitSize):
+        log_buf = self.gateway.entry_point.getMemory().read(location, count, bitSize)
         print(type(log_buf))
         return log_buf
-
 
     def read_memory(self, page, address, type_size, num_values):
         """!
@@ -499,7 +503,7 @@ class DSSExecuteTestcase(object):
             @return The Array of values read from memory
         """
         # Read the address of the given symbol.
-        log_buffer = self.gateway.entry_point.getMemory().readData(\
+        log_buffer = self.gateway.entry_point.getMemory().readData(
             page, address, type_size, num_values)
 
         # Convert log messages from char byte code to char string.
@@ -523,9 +527,9 @@ class DSSExecuteTestcase(object):
             @return None
         """
         # Write the value to the given address.
-        self.gateway.entry_point.getMemory().writeData(\
+        self.gateway.entry_point.getMemory().writeData(
             page, address, value, type_size)
-    
+
     def begin_cio_logging(self, debug_session_object, filepath):
         """!
             This function begins the CIO logging for the Debug Server Session.
@@ -563,9 +567,8 @@ class DSSExecuteTestcase(object):
             @return None
         """
         # call DSS API to fill memory.
-        self.gateway.entry_point.getMemory().fill(address, page,\
-                                                    length, value)
-
+        self.gateway.entry_point.getMemory().fill(address, page,
+                                                  length, value)
 
     def dss_memory_fill_section(self, section_name, value):
         """!
@@ -594,9 +597,8 @@ class DSSExecuteTestcase(object):
             @return Value read from Memory
         """
         # call DSS API to read integer data.
-        return self.gateway.entry_point.getMemory().readData(page, address,\
-                                                        type_size)
-
+        return self.gateway.entry_point.getMemory().readData(page, address,
+                                                             type_size)
 
     def dss_readdata_integer_sign(self, page, address, type_size, sign):
         """!
@@ -615,11 +617,11 @@ class DSSExecuteTestcase(object):
             @return Value read from Memory
         """
         # call DSS API to read integer data.
-        return self.gateway.entry_point.getMemory().readData(page, address,\
-                                                        type_size, sign)
+        return self.gateway.entry_point.getMemory().readData(page, address,
+                                                             type_size, sign)
 
-    def dss_readdata_multiple_integer(self, page, address, type_size,\
-                                                nvalues):
+    def dss_readdata_multiple_integer(self, page, address, type_size,
+                                      nvalues):
         """!
             Read a multiple integer values from the target and return the
             result as an unsigned integer. Specify the bit length of the type
@@ -634,12 +636,11 @@ class DSSExecuteTestcase(object):
             @return Array of values read from Memory
         """
         # call DSS API to read multiple integer data.
-        return self.gateway.entry_point.getMemory().readData(page, address,\
-                                                        type_size, nvalues)
+        return self.gateway.entry_point.getMemory().readData(page, address,
+                                                             type_size, nvalues)
 
-
-    def dss_readmultiple_integer_sign(self, page, address, type_size,\
-                                                nvalues, sign):
+    def dss_readmultiple_integer_sign(self, page, address, type_size,
+                                      nvalues, sign):
         """!
             Read a multiple integer values from the target and return the
             result as an sing-extended integer. Specify the bit length of the
@@ -658,9 +659,8 @@ class DSSExecuteTestcase(object):
             @return Array of values read from Memory
         """
         # call DSS API to read multiple integer data.
-        return self.gateway.entry_point.getMemory().readData(page, address,\
-                                                    type_size, nvalues, sign)
-
+        return self.gateway.entry_point.getMemory().readData(page, address,
+                                                             type_size, nvalues, sign)
 
     def dss_memory_writedata_integer(self, page, address, value, type_size):
         """!
@@ -676,9 +676,17 @@ class DSSExecuteTestcase(object):
             @return None
         """
         # call DSS API to read integer data.
-        self.gateway.entry_point.getMemory().writeData(page, address,\
-                                                    value, type_size)
-        
+        self.gateway.entry_point.getMemory().writeData(page, address,
+                                                       value, type_size)
+
+    def new_dss_memory_verify_program(self, program_path):
+
+        try:
+            self.gateway.entry_point.getMemory().verifyProgram(program_path)
+        except:
+            raise AssertionError(
+                "Memory verification failed! Either the file has not been loaded into the core, or has been corrupted")
+
     def set_script_timeout(self, timeout):
         """!
             This function sets the timeout value (which specifies the amount of time to
@@ -692,7 +700,7 @@ class DSSExecuteTestcase(object):
         try:
             # Get Debugger.
             script = self.gateway.jvm.com.ti.ccstudio.scripting.environment.\
-                        ScriptingEnvironment.instance()
+                ScriptingEnvironment.instance()
 
             # Set execution timeout. API takes argument as mSec.
             # Timeout is in Sec, convert it into mSec before passing.
@@ -714,7 +722,7 @@ class DSSExecuteTestcase(object):
 
         # return success
         return RET_SUCCESS
-    
+
     def get_script_timeout(self):
         """!
             This function returns the timeout value (which specifies the amount of time to
@@ -730,7 +738,7 @@ class DSSExecuteTestcase(object):
         try:
             # Get Debugger.
             script = self.gateway.jvm.com.ti.ccstudio.scripting.environment.\
-                        ScriptingEnvironment.instance()
+                ScriptingEnvironment.instance()
 
             # Get execution timeout.
             timeout = script.getScriptTimeout()
@@ -756,7 +764,7 @@ class DSSExecuteTestcase(object):
             @return None
         """
         # Load test data.
-        self.gateway.entry_point.getMemory().loadData(int(page), int(address), str(filename),\
+        self.gateway.entry_point.getMemory().loadData(int(page), int(address), str(filename),
                                                       int(length))
 
     def dss_save_data(self, address, page, filename, length, io_format, append):
@@ -774,10 +782,10 @@ class DSSExecuteTestcase(object):
             @return None
         """
         # Load test case binary.
-        self.gateway.entry_point.getMemory().saveData(int(page), int(address), str(filename),\
+        self.gateway.entry_point.getMemory().saveData(int(page), int(address), str(filename),
                                                       int(length), int(io_format), bool(append))
 
-    def shutdown(self,debug_session_object=None,debugger_object=None):
+    def shutdown(self, debug_session_object=None, debugger_object=None):
         """!
             This function terminates the debug session and shutdowns the gateway
 
@@ -802,3 +810,4 @@ class DSSExecuteTestcase(object):
                 self.stop_debugger(debugger_object)
             self.end_gateway()
 
+        self.java_pythongateway_process.kill()
