@@ -81,30 +81,18 @@ class DSS:
                 f"*INFO* Py4J gateway port number : {self.gateway_port_number} ")
             # dss_obj = dss_interface.DSSExecuteTestcase()
             # dss_execute_obj = dss_obj.start_java_gateway(self.gateway_port_number)
+            
+            #Create dss execution object
             self.dss_execute_obj = dss_interface.DSSExecuteTestcase(
                 int(self.gateway_port_number))
             print(f"*INFO* DSS Class instance :{self.dss_execute_obj}")
 
-            print("*INFO* Attempting to start PythonGatewayServer")
-            gateway_status = self.dss_execute_obj.start_gateway(
-                self.gateway_port_number)
-            if (gateway_status == 50):
-                raise Exception(
-                    "*ERROR*Error while starting PythonGatewayServer! Verify that you $CLASSPATH is corrent")
-
-            print("*INFO* Attempting to create the debugger")
-            self.debugger_object = self.dss_execute_obj.create_debugger(
-                int(self.timeout))
-            if (self.debugger_object is None):
-                raise Exception(
-                    "*ERROR* Error while creating the debugger object")
-
-            print("*INFO* Attempting to configure the created debugger")
-            self.dss_execute_obj.config_debugger(
-                self.debugger_object, self.ccxml)
+            self._start_python_gatewayserver()
+            self._create_debugger_object(self.timeout)
+            self._configure_debugger(self.debugger_object, self.ccxml)
 
         except:
-            raise AssertionError("Failure occured! :(")
+            raise AssertionError("Failure occurred while creating debugger :(")
 
         print("*INFO* Successfully created and configured the Debugger!")
 
@@ -122,17 +110,11 @@ class DSS:
         try:
             print("*INFO*== Open Session is " + self.session + " ==\n")
 
-            print(
-                "*INFO* Attempting to start a fresh debug session with the created debugger")
-            self.debug_session_object = self.debugger_object.openSession(
-                self.session)
-            print(f"*INFO* Debug session object : {self.debug_session_object}")
+            self.debug_session_object = self._open_debug_session(self.session)
+            self._set_debug_session(self.debug_session_object)
 
-            self.dss_execute_obj.set_current_session(self.debug_session_object)
-        except:
-            raise AssertionError(
-                "*ERROR* Error occurred while creating a new session with the debugger object. Power toggle the board, and disconnect and reconnect the JTAG cable")
-
+            #!modularise every try-except block
+  
         try:
             print(f"*INFO* Attempting to connect to the core : {self.cpu}")
             self.dss_execute_obj.connect_target()
@@ -201,6 +183,48 @@ class DSS:
             print(e)
             print("************************")
             raise AssertionError("*ERROR* Failed to resume execution")
+        
+    # * ---------PRIVATE METHODS
+
+    def _start_python_gatewayserver(self):
+        print("*INFO* Attempting to start PythonGatewayServer")
+        gateway_status = self.dss_execute_obj.start_gateway(
+            self.gateway_port_number)
+        if (gateway_status == 50):
+            raise Exception(
+                "*ERROR*Error while starting PythonGatewayServer! Verify that you $CLASSPATH is corrent")
+
+    def _create_debugger_object(self,timeout):
+        print("*INFO* Attempting to create the debugger")
+        self.debugger_object = self.dss_execute_obj.create_debugger(
+            int(timeout))
+        if (self.debugger_object is None):
+            raise Exception(
+                "*ERROR* Error while creating the debugger object")
+        
+    def _configure_debugger(self, debugger_object,ccxml):
+            print("*INFO* Attempting to configure the created debugger")
+            self.dss_execute_obj.config_debugger(
+                self.debugger_object, self.ccxml)
+            
+    def _open_debug_session(self, session):
+        debug_session_object = None
+        try:
+            print("*INFO* Attempting to start a fresh debug session with the created debugger")
+            debug_session_object = self.debugger_object.openSession(
+                session)
+            print(f"*INFO* Debug session object : {self.debug_session_object}")
+            return debug_session_object
+        except:
+            raise AssertionError("*ERROR* Error while creating a debugging session with the debugging object")
+
+    def _set_debug_session(self, debug_session_object):
+        try:
+            self.dss_execute_obj.set_current_session(debug_session_object)
+        except:
+            raise AssertionError("*ERROR* Error occurred while creating a new session with the debugger object. Power toggle the board, and disconnect and reconnect the JTAG cable")
+
+
 
 
 testrun = DSS()
