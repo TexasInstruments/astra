@@ -23,20 +23,6 @@ class DSS:
     """
     ROBOT_AUTO_KEYWORDS = False  # Disable turning every method automatically into a keyword
 
-    def __init__(self):
-        self.gateway_port_number = None
-        self.ccxml = None
-        self.flash_file = None
-        self.cpu = None
-        self.debug_probe = None
-        self.session = None
-        self.ccs_log = None
-        self.timeout = None
-        # Below members are required while executing the binary
-        self.dss_execute_obj = None
-        self.debugger_object = None
-        self.debug_session_object = None
-
     @keyword('CONFIGURE')
     def configuration(self, ccxml_path: str, output_file_path: str, cpu_name: str, debug_probe_name: str, ccs_log_path: str, timeout=45):
         """The CONFIGURE keyword allows you to set various configuration values for the debugger and target core
@@ -49,7 +35,6 @@ class DSS:
             ccs_log_path (str): Path to file where some output logs are storeed
             timeout (int, optional): . Defaults to 45. #!timeout usage?
         """
-
         self.ccxml = ccxml_path
         self.flash_file = output_file_path
         self.cpu = cpu_name
@@ -92,6 +77,7 @@ class DSS:
             self._configure_debugger(self.debugger_object, self.ccxml)
 
         except:
+            self.debugger_terminate()
             raise AssertionError("Failure occurred while creating debugger :(")
 
         print("*INFO* Successfully created and configured the Debugger!")
@@ -112,42 +98,32 @@ class DSS:
 
             self.debug_session_object = self._open_debug_session(self.session)
             self._set_debug_session(self.debug_session_object)
-
-            #!modularise every try-except block
-  
-        try:
-            print(f"*INFO* Attempting to connect to the core : {self.cpu}")
-            self.dss_execute_obj.connect_target()
-            print(f"*INFO* Successfully connected to core : {self.cpu}")
-        except:
-            raise AssertionError(
-                "*ERROR* Error occurred when connecting to the core")
-
-        try:
-            print("*INFO* Resetting the core")
-            self.dss_execute_obj.reset()
-        except:
-            raise AssertionError(
-                "*ERROR* Error occurred when trying to reset the core")
-
-        try:
-            self.dss_execute_obj.begin_cio_logging(
-                self.debug_session_object, self.ccs_log)
-
-            print("*INFO* Attempting to load output file to core...")
-            self.dss_execute_obj.load_program(self.flash_file)
-            #!end logging here??
-            self.dss_execute_obj.end_cio_logging(self.debug_session_object)
+            self._connect_to_core()
+            self.reset_core()
+            # self._cio_logging_controller(True)
+            self._load_program(self.flash_file)
 
         except:
+            self.debugger_terminate()
             raise AssertionError("Failure occurred while loading program :(")
 
-        #!INSUFFICIENT ERROR HANDLING, CHECK WHEN DUT IS TURNED OFF
+        #!INSUFFICIENT ERROR HANDLING?, CHECK WHEN DUT IS TURNED OFF
+    
+    @keyword('RESET CORE')
+    def reset_core(self):
+        try:
+            print("*INFO* Attempting to reset the core")
+            self.dss_execute_obj.reset()
+            print("*INFO* Core reset successfull!")
+        except:
+            self.debugger_terminate()
+            raise AssertionError("*ERROR* Error while trying to reset core")
+            
 
     @keyword('DEBUGGER TERMINATE')
     def debugger_terminate(self):
-        self.dss_execute_obj.shutdown(
-            self.debug_session_object, self.debugger_object)
+        # self._cio_logging_controller(False)
+        self.dss_execute_obj.shutdown(self.debug_session_object, self.debugger_object)
 
     @keyword('SET BREAKPOINT')
     def set_breakpoint(self, breakpoint):  # !DIFFERENT INPUT METHODS TO SET BREAKPOINTS?
@@ -156,13 +132,13 @@ class DSS:
             if ((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
                 # Verify that file mentioned is self.flash_file is actually loaded on the core
                 # before trying to set any breakpoints
-                self.dss_execute_obj.new_dss_memory_verify_program(
-                    self.flash_file)
+                self.dss_execute_obj.new_dss_memory_verify_program(self.flash_file)
                 bp = self.dss_execute_obj.add_breakpoint(breakpoint)
             else:
                 raise AssertionError(
                     "*ERROR* Debugger has not been configured properly, or has not been connected to the core via the JTAG probe")
         except:
+            self.debugger_terminate()
             raise AssertionError("*ERROR*Failed to set breakpoint")
 
     @keyword('RESUME')
@@ -179,10 +155,42 @@ class DSS:
                 raise AssertionError(
                     "*ERROR* Debugger has not been configured properly, or has not been connected to the core via the JTAG probe")
         except Exception as e:
+            self.debugger_terminate()
             print("************************")
             print(e)
             print("************************")
             raise AssertionError("*ERROR* Failed to resume execution")
+        
+    @keyword('SAVE DATA')
+    def save_data(self, save_path):
+        pass
+
+    @keyword('DEBUGGER SET TIMEOUT')
+    def debugger_set_timeout(self):
+        pass
+
+    #keywords for dss memory apis, check once on ccs before converting to keyword
+
+
+    # * ---------CLASS METHODS
+
+    def __init__(self):
+        self.gateway_port_number = None
+        self.ccxml = None
+        self.flash_file = None
+        self.cpu = None
+        self.debug_probe = None
+        self.session = None
+        self.ccs_log = None
+        self.timeout = None
+        # Below members are required while executing the binary
+        self.dss_execute_obj = None
+        self.debugger_object = None
+        self.debug_session_object = None
+    
+    def __del__(self):
+        self.dss_execute_obj.shutdown(self.debug_session_object, self.debugger_object)
+
         
     # * ---------PRIVATE METHODS
 
@@ -191,7 +199,7 @@ class DSS:
         gateway_status = self.dss_execute_obj.start_gateway(
             self.gateway_port_number)
         if (gateway_status == 50):
-            raise Exception(
+            raise AssertionError(
                 "*ERROR*Error while starting PythonGatewayServer! Verify that you $CLASSPATH is corrent")
 
     def _create_debugger_object(self,timeout):
@@ -216,13 +224,38 @@ class DSS:
             print(f"*INFO* Debug session object : {self.debug_session_object}")
             return debug_session_object
         except:
-            raise AssertionError("*ERROR* Error while creating a debugging session with the debugging object")
+            raise AssertionError("""*ERROR* Error while creating a debugging session with the debugging object.
+                                 There may already be a debugger session running via ASTRA or CCS. Terminate the 
+                                 debugging session and try again, ensure that your JTAG cable is connected""")
 
     def _set_debug_session(self, debug_session_object):
         try:
             self.dss_execute_obj.set_current_session(debug_session_object)
         except:
             raise AssertionError("*ERROR* Error occurred while creating a new session with the debugger object. Power toggle the board, and disconnect and reconnect the JTAG cable")
+
+    def _connect_to_core(self):
+        try:
+            print(f"*INFO* Attempting to connect to the core : {self.cpu}")
+            self.dss_execute_obj.connect_target()
+            print(f"*INFO* Successfully connected to core : {self.cpu}")
+        except:
+            raise AssertionError("*ERROR* Error while connecting to the core. The specified core possibly does not exist on the device")
+
+    def _cio_logging_controller(self, log_bool):
+        if(log_bool):
+            self.dss_execute_obj.begin_cio_logging(self.debug_session_object, self.ccs_log)
+        else :
+            self.dss_execute_obj.end_cio_logging(self.debug_session_object)
+    
+    def _load_program(self, flash_file):
+        try:
+            print("*INFO* Attempting to load output file to core...")
+            self.dss_execute_obj.load_program(flash_file)
+            print("*INFO* Successfully loaded output file to core!")
+        except:
+            raise AssertionError("*ERROR* Error while loading output file to the core. Power toggle the board, and disconnect and reconnect the JTAG cable")
+
 
 
 
@@ -236,6 +269,7 @@ testrun.configuration("/home/platsw/ti/CCSTargetConfigurations/am64x_evm_gp_2.cc
                       )
 testrun.debugger_create()
 testrun.debugger_load_program()
-testrun.set_breakpoint(0x00000000800015e4)
+testrun.set_breakpoint("gpio_led_blink_main")
 testrun.resume()
 testrun.debugger_terminate()
+
