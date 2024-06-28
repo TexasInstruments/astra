@@ -23,8 +23,8 @@ class DSS:
     """
     ROBOT_AUTO_KEYWORDS = False  # Disable turning every method automatically into a keyword
 
-    @keyword('CONFIGURE')
-    def configuration(self, ccxml_path: str, output_file_path: str, cpu_name: str, debug_probe_name: str, ccs_log_path: str, timeout=45):
+    @keyword('DEBUGGER CONFIGURE')
+    def debugger_configure(self, ccxml_path: str, output_file_path: str, cpu_name: str, debug_probe_name: str, ccs_log_path: str, timeout=5):
         """The CONFIGURE keyword allows you to set various configuration values for the debugger and target core
 
         Args:
@@ -33,7 +33,7 @@ class DSS:
             cpu_name (str): Name of the CPU
             debug_probe_name (str): Name of the Debug Probe
             ccs_log_path (str): Path to file where some output logs are storeed
-            timeout (int, optional): . Defaults to 45. #!timeout usage?
+            timeout (int, optional): Timeout duration for all future calls to scripting commands. Defaults to 5s
         """
         self.ccxml = ccxml_path
         self.flash_file = output_file_path
@@ -153,7 +153,7 @@ class DSS:
                 self.dss_execute_obj.run()
             else:
                 raise AssertionError(
-                    "*ERROR* Debugger has not been configured properly, or has not been connected to the core via the JTAG probe")
+                    "*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
         except Exception as e:
             self.debugger_terminate()
             print("************************")
@@ -169,8 +169,59 @@ class DSS:
     def debugger_set_timeout(self):
         pass
 
-    #keywords for dss memory apis, check once on ccs before converting to keyword
+    @keyword('MEMORY FILL BLOCK')
+    def memory_fill_block(self, address, page, length, value):
+        try :
+            if((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
+                self.dss_execute_obj.dss_memory_fill_block(address, page, length, value)
+            else :
+                raise AssertionError("*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
+        except:
+            raise AssertionError(f"*ERROR* failed to fill memory block. The specified address : {address} or page : {page} may not exist")
 
+    @keyword('MEMORY FILL SECTION')
+    def memory_fill_section(self, section_name, value):
+        try:
+            if((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
+                self.dss_execute_obj.dss_memory_fill_section(section_name,value)
+            else:
+                raise AssertionError("*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
+        except:
+            raise AssertionError(f"*ERROR* failed to fill memory section. The specified section : {section_name} may not exist")
+
+    @keyword('MEM READ UNSIGNED VALUES')
+    def mem_read_unsigned_value(self, page, address, type_size, nvalues = 1):
+        try:
+            if((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
+                    self.dss_execute_obj.dss_readdata_multiple_integer(page,address,type_size,nvalues=nvalues)
+            else :
+                raise AssertionError("*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
+        except:
+            raise AssertionError(f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist")
+
+    @keyword('MEM READ SIGNED VALUES')
+    def mem_read_signed_value(self, page, address, type_size, sign:bool,nvalues = 1):
+        try:
+            if((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
+                self.dss_execute_obj.dss_readmultiple_integer_sign(page, address, type_size,nvalues=nvalues, sign=sign)
+            else:
+                raise AssertionError("*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
+        except:
+            raise AssertionError(f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist")
+
+    @keyword('MEM WRITE VALUE')
+    def mem_write_value(self,page, address, value, type_size):
+        try:
+            if((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
+                self.dss_execute_obj.dss_memory_writedata_integer(page, address, value, type_size)
+            else:
+                raise AssertionError("*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
+        except:
+            raise AssertionError(f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist")
+
+
+
+    #!keywords for dss memory apis, check once on ccs before converting to keyword
 
     # * ---------CLASS METHODS
 
@@ -261,7 +312,7 @@ class DSS:
 
 
 testrun = DSS()
-testrun.configuration("/home/platsw/ti/CCSTargetConfigurations/am64x_evm_gp_2.ccxml",
+testrun.debugger_configure("/home/platsw/ti/CCSTargetConfigurations/am64x_evm_gp_2.ccxml",
                       "/home/platsw/workspace_v12/gpio_led_blink_am64x-sk_a53ss0-0_freertos_gcc-aarch64/Debug/gpio_led_blink_am64x-sk_a53ss0-0_freertos_gcc-aarch64.out",
                       "CortexA53_0",
                       "Texas Instruments XDS110 USB Debug Probe_0",
@@ -272,4 +323,10 @@ testrun.debugger_load_program()
 testrun.set_breakpoint("gpio_led_blink_main")
 testrun.resume()
 testrun.debugger_terminate()
+
+
+
+# To debug a given target, the debugger must be configured using configure 
+# and then scripting sessions to one or more of the cores on the configured target 
+# can be opened with openSession.
 
