@@ -28,8 +28,8 @@ requires-python = ">=3.10"
 
 dependencies = [
     'wxPython @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/wxPython-4.2.1-cp310-cp310-linux_x86_64.whl ;sys_platform=="linux"',
-    'robotframework @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/robotframework-7.1.dev1-py3-none-any.whl',
-    'robotframework-ride @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/robotframework_ride-2.1.dev53-py3-none-any.whl',
+    'robotframework @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/robotframework-7.1.dev1-py310-none-any.whl',
+    'robotframework-ride @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/robotframework_ride-2.1.dev53-py310-none-any.whl',
     'wxPython;sys_platform=="java1.8.0_51"',
     'xmodem >=0.4.7',
     'requests >=2.32.3',
