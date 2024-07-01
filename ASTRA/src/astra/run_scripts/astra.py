@@ -10,7 +10,7 @@ def main():
     with subprocess.Popen(["echo Opening astra GUI...."], shell=True) as echo:
         echo.communicate()
 
-    with subprocess.Popen(['ride.py'], shell=True) as ride:
+    with subprocess.Popen(['python -m robotide.__init__'], shell=True) as ride:
         ride.communicate()
 
 if __name__ == "__main__":

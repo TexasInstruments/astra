@@ -24,7 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3.10"
 ]
 
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 
 dependencies = [
     'wxPython @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/wxPython-4.2.1-cp310-cp310-linux_x86_64.whl ;sys_platform=="linux"',
