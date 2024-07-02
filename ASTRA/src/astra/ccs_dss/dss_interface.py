@@ -1,13 +1,14 @@
 # Author: Kalaivani Kalimuthu
+""" dss_interface provides a backend to DSS keywords, and allows communication with the 
+Debug probe via Texas Instrument's Debug Session Server"""
 
-import os
 import sys
 import time
 import subprocess
 import traceback
 import random
 from py4j.java_gateway import JavaGateway, GatewayParameters
-from robot.api.deco import keyword,library
+from robot.api.deco import library
 
 RET_SUCCESS = 0  # Return value for Function Pass
 RET_FAIL = 1  # Return value for Function Fail
@@ -65,6 +66,7 @@ def execute_subprocess_cmd(cmd):
     sys.stdout.flush()
     return (return_val, result_log)
 
+
 @library
 class DSSExecuteTestcase(object):
     """!
@@ -100,16 +102,15 @@ class DSSExecuteTestcase(object):
             @return None
         """
         print("Deleting DSSExecuteTestcase object and releasing the resources.")
-        pass
         # self.shutdown()
 
     def start_java_gateway(self, port_no):
         try:
             self.gateway = JavaGateway(
                 gateway_parameters=GatewayParameters(port=port_no))
-        except:
-            print(
-                "*ERROR* Failure occurred while creating Gateway from Python to Java Server using Py4J")
+        except Exception as e:
+            raise AssertionError(
+                "*ERROR* Failure occurred while creating Gateway from Python to Java Server using Py4J") from e
 
     def start_gateway(self, port_no):
         """!
@@ -150,7 +151,6 @@ class DSSExecuteTestcase(object):
         # It will check ten times before exiting.
         # If started assign ret_val to success, else to failure.
         for i in range(1, 11):
-            i = i
             # Wait for 2 secs before exiting.
             time.sleep(2)
             print("Checking if Py4J Gateway server has started...")
@@ -191,12 +191,10 @@ class DSSExecuteTestcase(object):
             # Get Python gateway server status.
             pygw_status = self.gateway.entry_point.getPythonGatewayStatus()
             print(f"GOT PYGW STATUS as {pygw_status}")
-        except Exception:
-            #!DEBUG STATEMENT
-            print(
-                f"Status of gateway.entry_point.getpythonstatus() is {pygw_status}")
-            # If exception then status is not available, return 1 means failure.
+        except Exception as e:
             pygw_status = RET_FAIL
+            raise e
+            # If exception then status is not available, return 1 means failure.
 
         # return status
         return pygw_status
@@ -212,6 +210,7 @@ class DSSExecuteTestcase(object):
             @return None : For Failure
         """
         # Get Debugger and set the timeout
+        debugger_object = None
         try:
             # Get Debugger.
             script = self.gateway.jvm.com.ti.ccstudio.scripting.environment.\
@@ -222,12 +221,9 @@ class DSSExecuteTestcase(object):
             # Timeout is in Sec, convert it into mSec before passing.
             if timeout is not None:
                 script.setScriptTimeout(timeout * 1000)
-        except Exception:
+        except Exception as e:
             # if any exception then print error message, shut down gateway
             # server and return DSS error.
-            print(
-                "Error: While creating the Debugger object and " +
-                "setting the timeout value.\n")
             print(traceback.format_exc())
             sys.stdout.flush()
 
@@ -237,8 +233,11 @@ class DSSExecuteTestcase(object):
                 self.stop_debugger(debugger_object)
             self.end_gateway()
 
+            raise AssertionError(
+                "Error: While creating the Debugger object and " +
+                "setting the timeout value.\n") from e
             # Return None.
-            return None
+            # return None
 
         # return Debugger object
         return debugger_object
@@ -384,7 +383,7 @@ class DSSExecuteTestcase(object):
         """
         return self.gateway.entry_point.getTarget().getResets()
 
-    def runAsynch(self):
+    def run_asynch(self):
         """!
             This function issues a run command to the target and returns control immediately.
             Control is returned back to the host application/script.
@@ -415,10 +414,6 @@ class DSSExecuteTestcase(object):
         # Reset the target.
         self.gateway.entry_point.getTarget().reset()
 
-    def get_resets(self):
-        res = self.gateway.entry_point.getTarget().getResets()
-        return res
-
     def halt(self):
         """!
             This function issues a halt command to the target.
@@ -429,7 +424,7 @@ class DSSExecuteTestcase(object):
         # Halt the target.
         self.gateway.entry_point.getTarget().halt()
 
-    def isHalted(self):
+    def is_halted(self):
         """!
             This function checks if a target is halted.
 
@@ -440,7 +435,7 @@ class DSSExecuteTestcase(object):
         #!EDITED HERE to add return statement
         return self.gateway.entry_point.getTarget().isHalted()
 
-    def waitForHalt(self):
+    def wait_for_halt(self):
         """!
             This function waits until the target is halted.
 
@@ -491,11 +486,6 @@ class DSSExecuteTestcase(object):
 
         # Return the result
         return ret_val
-
-    def new_read_memory(self, location, count, bitSize):
-        log_buf = self.gateway.entry_point.getMemory().read(location, count, bitSize)
-        print(type(log_buf))
-        return log_buf
 
     def read_memory(self, page, address, type_size, num_values):
         """!
@@ -686,12 +676,17 @@ class DSSExecuteTestcase(object):
                                                        value, type_size)
 
     def new_dss_memory_verify_program(self, program_path):
+        """Verifies if the file mentioned in the output path parameter when configuring the debugger
+           is actually loaded onto the memory of the core.
 
+        Args:
+            program_path (str): Path of file which has to be verified
+        """
         try:
             self.gateway.entry_point.getMemory().verifyProgram(program_path)
-        except:
+        except Exception as e:
             raise AssertionError(
-                "Memory verification failed! Either the file has not been loaded into the core, or has been corrupted")
+                "Memory verification failed! Either the file has not been loaded into the core, or has been corrupted") from e
 
     def set_script_timeout(self, timeout):
         """!
@@ -703,6 +698,7 @@ class DSSExecuteTestcase(object):
             @return ERR_CRITICAL_ERROR : For Failure
         """
         # Get Debugger and set the timeout
+        ret_val = RET_SUCCESS
         try:
             # Get Debugger.
             script = self.gateway.jvm.com.ti.ccstudio.scripting.environment.\
@@ -714,20 +710,19 @@ class DSSExecuteTestcase(object):
                 script.setScriptTimeout(timeout * 1000)
             else:
                 print("Timeout value specified is null\n")
-        except Exception:
+        except Exception as e:
             # if any exception then print error message, shut down gateway
             # server and return DSS error.
-            print(
-                "Error: While getting the Debugger object and " +
-                "setting the timeout value.\n")
+
+            # return failure
+            ret_val = ERR_CRITICAL_ERROR
             print(traceback.format_exc())
             sys.stdout.flush()
-
-            # Return None.
-            return ERR_CRITICAL_ERROR
+            raise AssertionError(
+                "*ERROR* Error: While getting the Debugger object and setting the timeout value.\n") from e
 
         # return success
-        return RET_SUCCESS
+        return ret_val
 
     def get_script_timeout(self):
         """!
@@ -748,14 +743,15 @@ class DSSExecuteTestcase(object):
 
             # Get execution timeout.
             timeout = script.getScriptTimeout()
-        except Exception:
+        except Exception as e:
             # if any exception then print error message, shut down gateway
             # server and return DSS error.
-            print(
-                "Error: While getting the Debugger object and " +
-                "getting the timeout value.\n")
+            timeout = ERR_CRITICAL_ERROR
             print(traceback.format_exc())
             sys.stdout.flush()
+            raise AssertionError(
+                "Error: While getting the Debugger object and " +
+                "getting the timeout value.\n") from e
         # return success
         return timeout
 
@@ -819,3 +815,4 @@ class DSSExecuteTestcase(object):
         self.java_pythongateway_process.kill()
         # The below command kills all the StartPythonGateway java processes.
         # kill $(jps | grep StartPythonGateway | awk '{print $1}')
+        # jps shows all running java processes

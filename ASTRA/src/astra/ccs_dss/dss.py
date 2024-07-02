@@ -6,6 +6,7 @@ and interacting with the DUT via JTAG
 from robot.api.deco import library, keyword
 import dss_interface
 
+
 @library
 class DSS:
     """keywords : 
@@ -59,8 +60,8 @@ class DSS:
             self.gateway_port_number = dss_interface.get_port_number()
             print(
                 f"*INFO* Py4J gateway port number : {self.gateway_port_number} ")
-           
-            #Create dss execution object
+
+            # Create dss execution object
             self.dss_execute_obj = dss_interface.DSSExecuteTestcase(
                 int(self.gateway_port_number))
             print(f"*INFO* DSS Class instance :{self.dss_execute_obj}")
@@ -70,8 +71,9 @@ class DSS:
             self._configure_debugger(self.debugger_object, self.ccxml)
 
         except Exception as e:
-            #self.debugger_terminate()
-            raise AssertionError("*ERROR*Failure occurred while creating debugger :(") from e
+            # self.debugger_terminate()
+            raise AssertionError(
+                "*ERROR*Failure occurred while creating debugger :(") from e
 
         print("*INFO* Successfully created and configured the Debugger!")
 
@@ -97,11 +99,12 @@ class DSS:
             self._load_program(self.flash_file)
 
         except Exception as e:
-            #self.debugger_terminate()
-            raise AssertionError("Failure occurred while loading program :(")
+            # self.debugger_terminate()
+            raise AssertionError(
+                "Failure occurred while loading program :(") from e
 
         #!INSUFFICIENT ERROR HANDLING?, CHECK WHEN DUT IS TURNED OFF
-    
+
     @keyword('RESET CORE')
     def reset_core(self):
         """Allows user to issue a hardware reset to the target device.
@@ -113,21 +116,23 @@ class DSS:
             self.dss_execute_obj.reset()
             print("*INFO* Core reset successfull!")
         except Exception as e:
-            #self.debugger_terminate()
-            raise AssertionError("*ERROR* Error while trying to reset core")
-            
+            # self.debugger_terminate()
+            raise AssertionError(
+                "*ERROR* Error while trying to reset core") from e
 
     @keyword('DEBUGGER TERMINATE')
     def debugger_terminate(self):
         """Allows user to halt execution and terminate the debugging session.
         """
         # self._cio_logging_controller(False)
-        # if self.dss_execute_obj.isHalted() :
+        # if self.dss_execute_obj.is_halted() :
         self.dss_execute_obj.halt()
-        self.dss_execute_obj.shutdown(self.debug_session_object, self.debugger_object)
+        self.dss_execute_obj.shutdown(
+            self.debug_session_object, self.debugger_object)
 
     @keyword('SET BREAKPOINT AT ADDRESS')
-    def set_breakpoint_at_address(self, breakpoint:str):  # !DIFFERENT INPUT METHODS TO SET BREAKPOINTS?
+    # !DIFFERENT INPUT METHODS TO SET BREAKPOINTS?
+    def set_breakpoint_at_address(self, breakpoint: str):
         """Allows user to set breakpoints at an address. Raises an error if breakpoint address
            is illegal, i.e cannot set breakpoint.
 
@@ -139,11 +144,11 @@ class DSS:
             # self.dss_execute_obj.new_dss_memory_verify_program(self.flash_file)
             bp = self.dss_execute_obj.add_breakpoint(breakpoint)
         except Exception as e:
-            #self.debugger_terminate()
-            raise AssertionError("*ERROR*Failed to set breakpoint")
-        
+            # self.debugger_terminate()
+            raise AssertionError("*ERROR*Failed to set breakpoint") from e
+
     @keyword('SET BREAKPOINT AT SYMBOL')
-    def set_breakpoint_at_symbol(self, breakpoint : str):
+    def set_breakpoint_at_symbol(self, breakpoint: str):
         """Allows user to set breakpoint at a symbol. Raises an error if symbol 
            address cannot be resolved by the debugger, or if a breakpoint cannot be set at
            the resolved address.
@@ -153,12 +158,12 @@ class DSS:
         """
         try:
             self._debugger_config_check()
-            # self.dss_execute_obj.new_dss_memory_verify_program(self.flash_file)            
+            # self.dss_execute_obj.new_dss_memory_verify_program(self.flash_file)
             breakpoint_mem_addr = self.dss_execute_obj.get_address(breakpoint)
             self.set_breakpoint_at_address(breakpoint_mem_addr)
         except Exception as e:
-            #self.debugger_terminate()
-            raise AssertionError("*ERROR*Failed to set breakpoint")
+            # self.debugger_terminate()
+            raise AssertionError("*ERROR*Failed to set breakpoint") from e
 
     @keyword('RESUME')
     def resume(self):
@@ -169,16 +174,16 @@ class DSS:
         try:
             self._debugger_config_check()
             # self.dss_execute_obj.new_dss_memory_verify_program(self.flash_file)
-            print(self.dss_execute_obj.isHalted())
+            print(self.dss_execute_obj.is_halted())
             self.dss_execute_obj.run()
-            print(self.dss_execute_obj.isHalted())
+            print(self.dss_execute_obj.is_halted())
         except Exception as e:
-            #self.debugger_terminate()
+            # self.debugger_terminate()
             raise AssertionError("""*WARN* Failed to resume execution. Either there is an 
-                                 issue with the execution of the program, or execution has timed out.""")
-        
+                                 issue with the execution of the program, or execution has timed out.""") from e
+
     @keyword('SAVE DATA')
-    def save_data(self, address:str, page:int, filename:str, length:int, append:bool):
+    def save_data(self, address: str, page: int, filename: str, length: int, append: bool):
         """Allows user to save a block of target memory to a file in a human-readable format.
            The data is saved in 64 bit Hex, TI Style.
            Warning: Reading large chunks of memory may take significant amount of time.
@@ -192,16 +197,17 @@ class DSS:
 
         """
         #!io_format argument is hardcoded as 1, 64 bit Hex, TI style
-        try :
+        try:
             self._debugger_config_check()
-            self.dss_execute_obj.dss_save_data(address, page, filename, length, 1, append)
+            self.dss_execute_obj.dss_save_data(
+                address, page, filename, length, 1, append)
         except Exception as e:
-            #self.debugger_terminate()
-            raise AssertionError("*ERROR* Error while trying to save data into file")
-
+            # self.debugger_terminate()
+            raise AssertionError(
+                "*ERROR* Error while trying to save data into file") from e
 
     @keyword('MEMORY FILL BLOCK')
-    def memory_fill_block(self, address:str, page:int, length:str, value:str):
+    def memory_fill_block(self, address: str, page: int, length: str, value: str):
         """Allows user to fill a block of memory with a specified value.
 
         Args:
@@ -213,14 +219,16 @@ class DSS:
         Raises:
             AssertionError: Failure to write to memory
         """
-        try :
+        try:
             self._debugger_config_check()
-            self.dss_execute_obj.dss_memory_fill_block(address, page, length, value)
+            self.dss_execute_obj.dss_memory_fill_block(
+                address, page, length, value)
         except Exception as e:
-            raise AssertionError(f"*ERROR* failed to fill memory block. The specified address : {address} or page : {page} may not exist")
+            raise AssertionError(
+                f"*ERROR* failed to fill memory block. The specified address : {address} or page : {page} may not exist") from e
 
     @keyword('MEMORY FILL SECTION')
-    def memory_fill_section(self, section_name:str, value:int):
+    def memory_fill_section(self, section_name: str, value: int):
         """Allows user to fill an entire memory section with specified value.
 
         Args:
@@ -232,12 +240,13 @@ class DSS:
         """
         try:
             self._debugger_config_check()
-            self.dss_execute_obj.dss_memory_fill_section(section_name,value)
+            self.dss_execute_obj.dss_memory_fill_section(section_name, value)
         except Exception as e:
-            raise AssertionError(f"*ERROR* failed to fill memory section. The specified section : {section_name} may not exist")
+            raise AssertionError(
+                f"*ERROR* failed to fill memory section. The specified section : {section_name} may not exist") from e
 
     @keyword('MEM READ UNSIGNED VALUES')
-    def mem_read_unsigned_value(self, page:int, address:str, type_size:int, nvalues = 1):
+    def mem_read_unsigned_value(self, page: int, address: str, type_size: int, nvalues=1):
         """Allows user to Read a block of values from the target's memory.
            The memory contents are interpreted as unsigned integers of the specified bit size
 
@@ -252,12 +261,14 @@ class DSS:
         """
         try:
             self._debugger_config_check()
-            self.dss_execute_obj.dss_readdata_multiple_integer(page,address,type_size,nvalues=nvalues)
+            self.dss_execute_obj.dss_readdata_multiple_integer(
+                page, address, type_size, nvalues=nvalues)
         except Exception as e:
-            raise AssertionError(f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist")
+            raise AssertionError(
+                f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist") from e
 
     @keyword('MEM READ SIGNED VALUES')
-    def mem_read_signed_value(self, page:int, address:str, type_size:int, sign:bool, nvalues = 1):
+    def mem_read_signed_value(self, page: int, address: str, type_size: int, sign: bool, nvalues=1):
         """Allows user to read multiple integer values from the target and return the
             result as an sign-extended integer. Specify the bit length of the type of data 
             being read, as well as its sign.
@@ -272,12 +283,14 @@ class DSS:
         """
         try:
             self._debugger_config_check()
-            self.dss_execute_obj.dss_readmultiple_integer_sign(page, address, type_size,nvalues=nvalues, sign=sign)
+            self.dss_execute_obj.dss_readmultiple_integer_sign(
+                page, address, type_size, nvalues=nvalues, sign=sign)
         except Exception as e:
-            raise AssertionError(f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist")
+            raise AssertionError(
+                f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist") from e
 
     @keyword('MEM WRITE VALUE')
-    def mem_write_value(self,page:int, address:str, value:int, type_size:int):
+    def mem_write_value(self, page: int, address: str, value: int, type_size: int):
         """Allows user to write a value to memory at the specified address.
 
         Args:
@@ -290,8 +303,8 @@ class DSS:
             self._debugger_config_check()
             self.dss_execute_obj.write_memory(page, address, value, type_size)
         except Exception as e:
-            raise AssertionError(f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist")
-
+            raise AssertionError(
+                f"*ERROR* failed to read memory integer. The specified adress : {address} or page :{page} may not exist") from e
 
     # * ---------CLASS METHODS
 
@@ -308,11 +321,10 @@ class DSS:
         self.dss_execute_obj = None
         self.debugger_object = None
         self.debug_session_object = None
-    
+
     # def __del__(self):
         # self.dss_execute_obj.shutdown(self.debug_session_object, self.debugger_object)
 
-        
     # * ---------PRIVATE METHODS
 
     def _start_python_gatewayserver(self):
@@ -323,23 +335,24 @@ class DSS:
             raise AssertionError(
                 "*ERROR*Error while starting PythonGatewayServer! Verify that you $CLASSPATH is correct")
 
-    def _create_debugger_object(self,timeout):
+    def _create_debugger_object(self, timeout):
         print("*INFO* Attempting to create the debugger")
         self.debugger_object = self.dss_execute_obj.create_debugger(
             int(timeout))
         if (self.debugger_object is None):
             raise Exception(
                 "*ERROR* Error while creating the debugger object")
-        
-    def _configure_debugger(self, debugger_object,ccxml):
-            print("*INFO* Attempting to configure the created debugger")
-            self.dss_execute_obj.config_debugger(
-                self.debugger_object, self.ccxml)
-            
+
+    def _configure_debugger(self, debugger_object, ccxml):
+        print("*INFO* Attempting to configure the created debugger")
+        self.dss_execute_obj.config_debugger(
+            self.debugger_object, self.ccxml)
+
     def _open_debug_session(self, session):
         debug_session_object = None
         try:
-            print("*INFO* Attempting to start a fresh debug session with the created debugger")
+            print(
+                "*INFO* Attempting to start a fresh debug session with the created debugger")
             debug_session_object = self.debugger_object.openSession(
                 session)
             print(f"*INFO* Debug session object : {self.debug_session_object}")
@@ -347,19 +360,21 @@ class DSS:
         except Exception as e:
             raise AssertionError("""*ERROR* Error while creating a debugging session with the debugging object.
                                  There may already be a debugger session running via ASTRA or CCS. Terminate the 
-                                 debugging session and try again, ensure that your JTAG cable is connected""")
+                                 debugging session and try again, ensure that your JTAG cable is connected""") from e
 
     def _set_debug_session(self, debug_session_object):
         try:
             self.dss_execute_obj.set_current_session(debug_session_object)
         except Exception as e:
-            raise AssertionError("*ERROR* Error occurred while creating a new session with the debugger object. Power toggle the board, and disconnect and reconnect the JTAG cable")
+            raise AssertionError(
+                "*ERROR* Error occurred while creating a new session with the debugger object. Power toggle the board, and disconnect and reconnect the JTAG cable") from e
 
     def _debugger_config_check(self):
-        if((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
+        if ((self.dss_execute_obj is not None) and (self.debugger_object is not None) and (self.debug_session_object is not None)):
             return
         else:
-            raise AssertionError("*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
+            raise AssertionError(
+                "*ERROR* Debugger has not been configured properly using the CONFIGURE keyword, or has not been connected to the core via the JTAG probe")
 
     def _connect_to_core(self):
         try:
@@ -367,22 +382,24 @@ class DSS:
             self.dss_execute_obj.connect_target()
             print(f"*INFO* Successfully connected to core : {self.cpu}")
         except Exception as e:
-            raise AssertionError("*ERROR* Error while connecting to the core. The specified core possibly does not exist on the device")
+            raise AssertionError(
+                "*ERROR* Error while connecting to the core. The specified core possibly does not exist on the device") from e
 
     def _cio_logging_controller(self, log_bool):
-        if(log_bool):
-            self.dss_execute_obj.begin_cio_logging(self.debug_session_object, self.ccs_log)
-        else :
+        if (log_bool):
+            self.dss_execute_obj.begin_cio_logging(
+                self.debug_session_object, self.ccs_log)
+        else:
             self.dss_execute_obj.end_cio_logging(self.debug_session_object)
-    
+
     def _load_program(self, flash_file):
         try:
             print("*INFO* Attempting to load output file to core...")
             self.dss_execute_obj.load_program(flash_file)
             print("*INFO* Successfully loaded output file to core!")
         except Exception as e:
-            raise AssertionError("*ERROR* Error while loading output file to the core. Power toggle the board, and disconnect and reconnect the JTAG cable")
-
+            raise AssertionError(
+                "*ERROR* Error while loading output file to the core. Power toggle the board, and disconnect and reconnect the JTAG cable") from e
 
 
 # testrun = Dss()
@@ -402,7 +419,6 @@ class DSS:
 
 #! Termination error in __del__? write docs atleast, check jira fetching for specific params
 
-# To debug a given target, the debugger must be configured using configure 
-# and then scripting sessions to one or more of the cores on the configured target 
+# To debug a given target, the debugger must be configured using configure
+# and then scripting sessions to one or more of the cores on the configured target
 # can be opened with openSession.
-
