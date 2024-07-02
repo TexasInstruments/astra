@@ -7,6 +7,7 @@ import subprocess
 import traceback
 import random
 from py4j.java_gateway import JavaGateway, GatewayParameters
+from robot.api.deco import keyword,library
 
 RET_SUCCESS = 0  # Return value for Function Pass
 RET_FAIL = 1  # Return value for Function Fail
@@ -64,13 +65,14 @@ def execute_subprocess_cmd(cmd):
     sys.stdout.flush()
     return (return_val, result_log)
 
-
+@library
 class DSSExecuteTestcase(object):
     """!
         This class provides APIs to execute test case using DSS APIs.
         It uses Py4J to call DSS APIs.
     """
     # To store Python gateway server object.
+    ROBOT_AUTO_KEYWORDS = False
     gateway = None
 
     def __init__(self, port_no):
@@ -128,6 +130,8 @@ class DSSExecuteTestcase(object):
         # cmd = "/home/platsw/ti/ccs1210/ccs/eclipse/jre/bin/java -cp /usr/local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/stp/test_suites/ccs/dss/ StartPythonGateway " + str(port_no)
         cmd = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp  /home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/ StartPythonGateway " + \
             str(port_no)
+        # os.system("export CLASSPATH='$CLASSPATH:($pwd)'")
+        # cmd = "java -cp ./jar_files StartPythonGateway " + str(port_no)
         try:
             self.java_pythongateway_process = subprocess.Popen(cmd, shell=True)
 
@@ -182,9 +186,11 @@ class DSSExecuteTestcase(object):
             @return RET_SUCCESS : For Success
             @return RET_FAIL : For Failure
         """
+        pygw_status = RET_SUCCESS
         try:
             # Get Python gateway server status.
             pygw_status = self.gateway.entry_point.getPythonGatewayStatus()
+            print(f"GOT PYGW STATUS as {pygw_status}")
         except Exception:
             #!DEBUG STATEMENT
             print(
@@ -811,3 +817,5 @@ class DSSExecuteTestcase(object):
             self.end_gateway()
 
         self.java_pythongateway_process.kill()
+        # The below command kills all the StartPythonGateway java processes.
+        # kill $(jps | grep StartPythonGateway | awk '{print $1}')

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.0 (Python 3.10.12 on linux)" generated="2024-07-02T11:35:36.631528" rpa="false" schemaversion="5">
+<suite id="s1" name="Astra" source="/ti/test/stable_astra/astra">
+<suite id="s1-s1" name="ASTRA" source="/ti/test/stable_astra/astra/ASTRA">
+<suite id="s1-s1-s1" name="Src" source="/ti/test/stable_astra/astra/ASTRA/src">
+<suite id="s1-s1-s1-s1" name="Astra" source="/ti/test/stable_astra/astra/ASTRA/src/astra">
+<suite id="s1-s1-s1-s1-s1" name="Ccs Dss" source="/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss">
+<suite id="s1-s1-s1-s1-s1-s1" name="Dss" source="/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/dss.robot">
+<test id="s1-s1-s1-s1-s1-s1-t1" name="DSS DEBUG TEST" line="7">
+<kw name="DSS TEST SETUP ENVIRONMENT" owner="Resources" type="SETUP">
+<kw name="Log" owner="BuiltIn">
+<msg time="2024-07-02T11:35:36.663844" level="INFO">"SETUP"</msg>
+<arg>"SETUP"</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2024-07-02T11:35:36.663646" elapsed="0.000280"/>
+</kw>
+<status status="PASS" start="2024-07-02T11:35:36.663319" elapsed="0.000697"/>
+</kw>
+<kw name="DUT.CONNECT TO UART PORT">
+<msg time="2024-07-02T11:35:36.665061" level="FAIL">No keyword with name 'DUT.CONNECT TO UART PORT' found.</msg>
+<arg>/dev/ttyUSB0</arg>
+<status status="FAIL" start="2024-07-02T11:35:36.664614" elapsed="0.000579">No keyword with name 'DUT.CONNECT TO UART PORT' found.</status>
+</kw>
+<kw name="DSS TEST TEARDOWN ENVIRONMENT" owner="Resources" type="TEARDOWN">
+<kw name="DSS.DEBUGGER TERMINATE">
+<msg time="2024-07-02T11:35:36.666901" level="FAIL">No keyword with name 'DSS.DEBUGGER TERMINATE' found.</msg>
+<status status="FAIL" start="2024-07-02T11:35:36.666454" elapsed="0.000610">No keyword with name 'DSS.DEBUGGER TERMINATE' found.</status>
+</kw>
+<status status="FAIL" start="2024-07-02T11:35:36.665821" elapsed="0.001738">No keyword with name 'DSS.DEBUGGER TERMINATE' found.</status>
+</kw>
+<tag>SANITY</tag>
+<status status="FAIL" start="2024-07-02T11:35:36.662877" elapsed="0.004872">No keyword with name 'DUT.CONNECT TO UART PORT' found.
+
+Also teardown failed:
+No keyword with name 'DSS.DEBUGGER TERMINATE' found.</status>
+</test>
+<status status="FAIL" start="2024-07-02T11:35:36.658193" elapsed="0.009943"/>
+</suite>
+<status status="FAIL" start="2024-07-02T11:35:36.657530" elapsed="0.011166"/>
+</suite>
+<status status="FAIL" start="2024-07-02T11:35:36.656873" elapsed="0.012314"/>
+</suite>
+<status status="FAIL" start="2024-07-02T11:35:36.656135" elapsed="0.013493"/>
+</suite>
+<status status="FAIL" start="2024-07-02T11:35:36.655321" elapsed="0.014673"/>
+</suite>
+<status status="FAIL" start="2024-07-02T11:35:36.643630" elapsed="0.026766"/>
+</suite>
+<statistics>
+<total>
+<stat pass="0" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="0" fail="1" skip="0">SANITY</stat>
+</tag>
+<suite>
+<stat pass="0" fail="1" skip="0" id="s1" name="Astra">Astra</stat>
+<stat pass="0" fail="1" skip="0" id="s1-s1" name="ASTRA">Astra.ASTRA</stat>
+<stat pass="0" fail="1" skip="0" id="s1-s1-s1" name="Src">Astra.ASTRA.Src</stat>
+<stat pass="0" fail="1" skip="0" id="s1-s1-s1-s1" name="Astra">Astra.ASTRA.Src.Astra</stat>
+<stat pass="0" fail="1" skip="0" id="s1-s1-s1-s1-s1" name="Ccs Dss">Astra.ASTRA.Src.Astra.Ccs Dss</stat>
+<stat pass="0" fail="1" skip="0" id="s1-s1-s1-s1-s1-s1" name="Dss">Astra.ASTRA.Src.Astra.Ccs Dss.Dss</stat>
+</suite>
+</statistics>
+<errors>
+<msg time="2024-07-02T11:35:36.615477" level="ERROR">Error in file '/ti/test/stable_astra/astra/robotframework/atest/testdata/core/test_suite_dir_with_init_file/__init__.robot' on line 10: Non-existing setting 'Invalid'.</msg>
+<msg time="2024-07-02T11:35:36.615525" level="ERROR">Error in file '/ti/test/stable_astra/astra/robotframework/atest/testdata/core/test_suite_dir_with_init_file/__init__.robot' on line 11: Setting 'Default Tags' is not allowed in suite initialization file.</msg>
+<msg time="2024-07-02T11:35:36.615545" level="ERROR">Error in file '/ti/test/stable_astra/astra/robotframework/atest/testdata/core/test_suite_dir_with_init_file/__init__.robot' on line 12: Setting 'Test Template' is not allowed in suite initialization file.</msg>
+<msg time="2024-07-02T11:35:36.616289" level="ERROR">Error in file '/ti/test/stable_astra/astra/robotframework/atest/testdata/core/test_suite_dir_with_init_file/sub_suite_with_init_file/__INIT__.robot' on line 7: Non-existing setting 'Megadata'. Did you mean:
+    Metadata</msg>
+<msg time="2024-07-02T11:35:36.618917" level="WARN">Error in file '/ti/test/stable_astra/astra/robotframework/atest/testdata/parsing/data_formats/robot/with_init/__init__.robot' on line 5: Singular section headers like '*Variable' are deprecated. Use plural format like '*** Variables ***' instead.</msg>
+<msg time="2024-07-02T11:35:36.619278" level="ERROR">Error in file '/ti/test/stable_astra/astra/robotframework/atest/testdata/parsing/failing_init/__init__.robot' on line 1: 'Test Cases' section is not allowed in suite initialization file.</msg>
+<msg time="2024-07-02T11:35:36.660283" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 2: Importing library 'astra.uart.dut.Dut' failed: ModuleNotFoundError: No module named 'astra.uart'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /ti/test/stable_astra/astra/lib
+  /ti/test/stable_astra/astra/resources
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/libs
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/tool/robotcode
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+<msg time="2024-07-02T11:35:36.661000" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 3: Importing library 'astra.automation_header.automation_header.AutomationHeader' failed: ModuleNotFoundError: No module named 'astra.automation_header'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /ti/test/stable_astra/astra/lib
+  /ti/test/stable_astra/astra/resources
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/libs
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/tool/robotcode
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+<msg time="2024-07-02T11:35:36.661627" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 4: Importing library 'astra.utils.jira_utils.JiraUtils' failed: ModuleNotFoundError: No module named 'astra.utils'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /ti/test/stable_astra/astra/lib
+  /ti/test/stable_astra/astra/resources
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/libs
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/tool/robotcode
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+<msg time="2024-07-02T11:35:36.662284" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 5: Importing library 'astra.ccs_dss.dss.DSS' failed: ModuleNotFoundError: No module named 'astra.ccs_dss'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /ti/test/stable_astra/astra/lib
+  /ti/test/stable_astra/astra/resources
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/libs
+  /home/platsw/.vscode/extensions/d-biehl.robotcode-0.83.3/bundled/tool/robotcode
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+</errors>
+</robot>

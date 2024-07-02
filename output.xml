@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.0 (Python 3.10.12 on linux)" generated="2024-07-02T11:40:30.301434" rpa="false" schemaversion="5">
+<suite id="s1" name="Dss" source="/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/dss.robot">
+<test id="s1-t1" name="DSS DEBUG TEST" line="7">
+<kw name="DSS TEST SETUP ENVIRONMENT" owner="Resources" type="SETUP">
+<kw name="Log" owner="BuiltIn">
+<msg time="2024-07-02T11:40:30.315150" level="INFO">"SETUP"</msg>
+<arg>"SETUP"</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2024-07-02T11:40:30.315077" elapsed="0.000104"/>
+</kw>
+<status status="PASS" start="2024-07-02T11:40:30.314512" elapsed="0.000708"/>
+</kw>
+<kw name="DUT.CONNECT TO UART PORT">
+<msg time="2024-07-02T11:40:30.315736" level="FAIL">No keyword with name 'DUT.CONNECT TO UART PORT' found.</msg>
+<arg>/dev/ttyUSB0</arg>
+<status status="FAIL" start="2024-07-02T11:40:30.315719" elapsed="0.000042">No keyword with name 'DUT.CONNECT TO UART PORT' found.</status>
+</kw>
+<kw name="DSS TEST TEARDOWN ENVIRONMENT" owner="Resources" type="TEARDOWN">
+<kw name="DSS.DEBUGGER TERMINATE">
+<msg time="2024-07-02T11:40:30.316438" level="FAIL">No keyword with name 'DSS.DEBUGGER TERMINATE' found.</msg>
+<status status="FAIL" start="2024-07-02T11:40:30.316423" elapsed="0.000034">No keyword with name 'DSS.DEBUGGER TERMINATE' found.</status>
+</kw>
+<status status="FAIL" start="2024-07-02T11:40:30.315918" elapsed="0.000596">No keyword with name 'DSS.DEBUGGER TERMINATE' found.</status>
+</kw>
+<tag>SANITY</tag>
+<status status="FAIL" start="2024-07-02T11:40:30.314271" elapsed="0.002287">No keyword with name 'DUT.CONNECT TO UART PORT' found.
+
+Also teardown failed:
+No keyword with name 'DSS.DEBUGGER TERMINATE' found.</status>
+</test>
+<status status="FAIL" start="2024-07-02T11:40:30.302006" elapsed="0.014767"/>
+</suite>
+<statistics>
+<total>
+<stat pass="0" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="0" fail="1" skip="0">SANITY</stat>
+</tag>
+<suite>
+<stat pass="0" fail="1" skip="0" id="s1" name="Dss">Dss</stat>
+</suite>
+</statistics>
+<errors>
+<msg time="2024-07-02T11:40:30.312741" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 2: Importing library 'astra.uart.dut.Dut' failed: ModuleNotFoundError: No module named 'astra.uart'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /home/platsw/.local/bin
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+<msg time="2024-07-02T11:40:30.313180" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 3: Importing library 'astra.automation_header.automation_header.AutomationHeader' failed: ModuleNotFoundError: No module named 'astra.automation_header'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /home/platsw/.local/bin
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+<msg time="2024-07-02T11:40:30.313572" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 4: Importing library 'astra.utils.jira_utils.JiraUtils' failed: ModuleNotFoundError: No module named 'astra.utils'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /home/platsw/.local/bin
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+<msg time="2024-07-02T11:40:30.313946" level="ERROR">Error in file '/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/Resources.resource' on line 5: Importing library 'astra.ccs_dss.dss.DSS' failed: ModuleNotFoundError: No module named 'astra.ccs_dss'
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  /home/platsw/.local/bin
+  /usr/local/staf/lib/python27
+  /usr/local/staf/lib
+  /usr/lib/python310.zip
+  /usr/lib/python3.10
+  /usr/lib/python3.10/lib-dynload
+  /home/platsw/.local/lib/python3.10/site-packages
+  /usr/local/lib/python3.10/dist-packages
+  /usr/lib/python3/dist-packages</msg>
+</errors>
+</robot>
