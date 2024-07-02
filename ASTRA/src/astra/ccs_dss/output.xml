@@ -1,129 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Robot 7.0 (Python 3.10.12 on linux)" generated="2024-07-02T12:53:47.227305" rpa="false" schemaversion="5">
+<robot generator="Robot 7.0 (Python 3.10.12 on linux)" generated="2024-07-02T14:41:29.395205" rpa="false" schemaversion="5">
 <suite id="s1" name="Dss" source="/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/dss.robot">
 <test id="s1-t1" name="DSS DEBUG TEST" line="7">
 <kw name="DSS TEST SETUP ENVIRONMENT" owner="Resources" type="SETUP">
-<msg time="2024-07-02T12:53:47.276508" level="TRACE">Arguments: [  ]</msg>
 <kw name="Log" owner="BuiltIn">
-<msg time="2024-07-02T12:53:47.276772" level="TRACE">Arguments: [ '"SETUP"' ]</msg>
-<msg time="2024-07-02T12:53:47.276820" level="INFO">"SETUP"</msg>
-<msg time="2024-07-02T12:53:47.276839" level="TRACE">Return: None</msg>
+<msg time="2024-07-02T14:41:29.441543" level="INFO">"SETUP"</msg>
 <arg>"SETUP"</arg>
 <doc>Logs the given message with the given level.</doc>
-<status status="PASS" start="2024-07-02T12:53:47.276718" elapsed="0.000138"/>
+<status status="PASS" start="2024-07-02T14:41:29.441466" elapsed="0.000112"/>
 </kw>
-<msg time="2024-07-02T12:53:47.276898" level="TRACE">Return: None</msg>
-<status status="PASS" start="2024-07-02T12:53:47.276379" elapsed="0.000535"/>
+<status status="PASS" start="2024-07-02T14:41:29.441179" elapsed="0.000445"/>
 </kw>
 <kw name="DEBUGGER CONFIGURE" owner="DSS">
-<msg time="2024-07-02T12:53:47.277131" level="TRACE">Arguments: [ '/home/platsw/ti/CCSTargetConfigurations/am64x_evm_gp_2.ccxml' | '/home/platsw/workspace_v12/gpio_led_blink_am64x-evm_a53ss0-0_nortos_gcc-aarch64/Debug/gpio_led_blink_am64x-evm_a53ss0-0_nortos_gcc-aarch64.out' | 'CortexA53_0' | 'Texas Instruments XDS110 USB Debug Probe_0' | 'ccs_test.log' ]</msg>
-<msg time="2024-07-02T12:53:47.277224" level="TRACE">Return: None</msg>
 <arg>${CCXML_PATH}</arg>
 <arg>${NORTOS_OUTPUT_FILE_PATH}</arg>
 <arg>${CORE_NAME}</arg>
 <arg>${DEBUG_PROBE}</arg>
 <arg>${DSS_LOG_PATH}</arg>
 <doc>Allows user to set various configuration values for the debugger and target core</doc>
-<status status="PASS" start="2024-07-02T12:53:47.277002" elapsed="0.000243"/>
+<status status="PASS" start="2024-07-02T14:41:29.441710" elapsed="0.000160"/>
 </kw>
 <kw name="DEBUGGER CREATE" owner="DSS">
-<msg time="2024-07-02T12:53:47.277371" level="TRACE">Arguments: [  ]</msg>
-<msg time="2024-07-02T12:53:53.730129" level="DEBUG">Command to send: c
-t
-getPythonGatewayStatus
-e
-</msg>
-<msg time="2024-07-02T12:53:53.769687" level="DEBUG">Answer received: !yi0</msg>
-<msg time="2024-07-02T12:53:53.769806" level="DEBUG">Command to send: r
-u
-com
-rj
-e
-</msg>
-<msg time="2024-07-02T12:53:53.771654" level="DEBUG">Answer received: !yp</msg>
-<msg time="2024-07-02T12:53:53.771733" level="DEBUG">Command to send: r
-u
-com.ti
-rj
-e
-</msg>
-<msg time="2024-07-02T12:53:53.771895" level="DEBUG">Answer received: !yp</msg>
-<msg time="2024-07-02T12:53:53.771935" level="DEBUG">Command to send: r
-u
-com.ti.ccstudio
-rj
-e
-</msg>
-<msg time="2024-07-02T12:53:53.772060" level="DEBUG">Answer received: !yp</msg>
-<msg time="2024-07-02T12:53:53.772092" level="DEBUG">Command to send: r
-u
-com.ti.ccstudio.scripting
-rj
-e
-</msg>
-<msg time="2024-07-02T12:53:53.772220" level="DEBUG">Answer received: !yp</msg>
-<msg time="2024-07-02T12:53:53.772251" level="DEBUG">Command to send: r
-u
-com.ti.ccstudio.scripting.environment
-rj
-e
-</msg>
-<msg time="2024-07-02T12:53:53.772380" level="DEBUG">Answer received: !yp</msg>
-<msg time="2024-07-02T12:53:53.772411" level="DEBUG">Command to send: r
-u
-com.ti.ccstudio.scripting.environment.ScriptingEnvironment
-rj
-e
-</msg>
-<msg time="2024-07-02T12:53:53.774467" level="DEBUG">Answer received: !yccom.ti.ccstudio.scripting.environment.ScriptingEnvironment</msg>
-<msg time="2024-07-02T12:53:53.774503" level="DEBUG">Command to send: r
-m
-com.ti.ccstudio.scripting.environment.ScriptingEnvironment
-instance
-e
-</msg>
-<msg time="2024-07-02T12:53:53.775098" level="DEBUG">Answer received: !ym</msg>
-<msg time="2024-07-02T12:53:53.775154" level="DEBUG">Command to send: c
-z:com.ti.ccstudio.scripting.environment.ScriptingEnvironment
-instance
-e
-</msg>
-<msg time="2024-07-02T12:53:53.775627" level="DEBUG">Answer received: !yro0</msg>
-<msg time="2024-07-02T12:53:53.775678" level="DEBUG">Command to send: c
-o0
-getServer
-sDebugServer.1
-e
-</msg>
-<msg time="2024-07-02T12:53:53.782828" level="DEBUG">Answer received: !yro1</msg>
-<msg time="2024-07-02T12:53:53.782874" level="DEBUG">Command to send: c
-o0
-setScriptTimeout
-i10000
-e
-</msg>
-<msg time="2024-07-02T12:53:53.783073" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:53:53.783109" level="DEBUG">Command to send: c
-o1
-setConfig
-s/home/platsw/ti/CCSTargetConfigurations/am64x_evm_gp_2.ccxml
-e
-</msg>
-<msg time="2024-07-02T12:53:53.784214" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:53:53.784258" level="INFO">Py4J gateway port number : 57191 
+<msg time="2024-07-02T14:41:35.730736" level="INFO">Py4J gateway port number : 57896 
 Init Call of DSSExecuteTestcase Class
 Java Gateway created!</msg>
-<msg time="2024-07-02T12:53:53.784261" level="INFO">DSS Class instance :&lt;astra.ccs_dss.dss_interface.DSSExecuteTestcase object at 0x76dbcbe83250&gt;</msg>
-<msg time="2024-07-02T12:53:53.784263" level="INFO">Attempting to start PythonGatewayServer
+<msg time="2024-07-02T14:41:35.730749" level="INFO">DSS Class instance :&lt;astra.ccs_dss.dss_interface.DSSExecuteTestcase object at 0x70fd18392aa0&gt;</msg>
+<msg time="2024-07-02T14:41:35.730751" level="INFO">Attempting to start PythonGatewayServer
 Inside start_gateway() before running java cmd
 After cmd subprocess created, and after specific error handling
 Checking if Py4J Gateway server has started...
 GOT PYGW STATUS as 0
 Py4J Gateway Server is Started</msg>
-<msg time="2024-07-02T12:53:53.784265" level="INFO">Attempting to create the debugger</msg>
-<msg time="2024-07-02T12:53:53.784266" level="INFO">Attempting to configure the created debugger</msg>
-<msg time="2024-07-02T12:53:53.784268" level="INFO">Successfully created and configured the Debugger!</msg>
-<msg time="2024-07-02T12:53:53.784325" level="TRACE">Return: None</msg>
+<msg time="2024-07-02T14:41:35.730753" level="INFO">Attempting to create the debugger</msg>
+<msg time="2024-07-02T14:41:35.730755" level="INFO">Attempting to configure the created debugger</msg>
+<msg time="2024-07-02T14:41:35.730756" level="INFO">Successfully created and configured the Debugger!</msg>
 <doc>Allows user to initialise, connect and configure a debugger via DSS.
 It must be used AFTER using the "CONFIGURE" keyword
 It does the following:
@@ -135,71 +45,18 @@ It does the following:
  Appropriate errors are raised depending on which step fails.
  This keyword DOES NOT start a debugging session by itself. That is done by the 
  DEBUGGER LOAD PROGRAM keyword</doc>
-<status status="PASS" start="2024-07-02T12:53:47.277340" elapsed="6.507020"/>
+<status status="PASS" start="2024-07-02T14:41:29.441965" elapsed="6.288885"/>
 </kw>
 <kw name="DEBUGGER LOAD PROGRAM" owner="DSS">
-<msg time="2024-07-02T12:53:53.784605" level="TRACE">Arguments: [  ]</msg>
-<msg time="2024-07-02T12:53:53.784662" level="DEBUG">Command to send: c
-o1
-openSession
-sTexas Instruments XDS110 USB Debug Probe_0/CortexA53_0
-e
-</msg>
-<msg time="2024-07-02T12:53:54.696546" level="DEBUG">Answer received: !yro2</msg>
-<msg time="2024-07-02T12:53:54.696676" level="DEBUG">Command to send: c
-t
-setCurrentSession
-ro2
-e
-</msg>
-<msg time="2024-07-02T12:53:54.696971" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:53:54.697008" level="DEBUG">Command to send: c
-t
-getTarget
-e
-</msg>
-<msg time="2024-07-02T12:53:54.697155" level="DEBUG">Answer received: !yro3</msg>
-<msg time="2024-07-02T12:53:54.697226" level="DEBUG">Command to send: c
-o3
-connect
-e
-</msg>
-<msg time="2024-07-02T12:53:55.125687" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:53:55.126204" level="DEBUG">Command to send: c
-t
-getTarget
-e
-</msg>
-<msg time="2024-07-02T12:53:55.126876" level="DEBUG">Answer received: !yro4</msg>
-<msg time="2024-07-02T12:53:55.127077" level="DEBUG">Command to send: c
-o4
-reset
-e
-</msg>
-<msg time="2024-07-02T12:53:55.187123" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:53:55.187375" level="DEBUG">Command to send: c
-t
-getMemory
-e
-</msg>
-<msg time="2024-07-02T12:53:55.188091" level="DEBUG">Answer received: !yro5</msg>
-<msg time="2024-07-02T12:53:55.188331" level="DEBUG">Command to send: c
-o5
-loadProgram
-s/home/platsw/workspace_v12/gpio_led_blink_am64x-evm_a53ss0-0_nortos_gcc-aarch64/Debug/gpio_led_blink_am64x-evm_a53ss0-0_nortos_gcc-aarch64.out
-e
-</msg>
-<msg time="2024-07-02T12:53:56.684439" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:53:56.684726" level="INFO">== Open Session is Texas Instruments XDS110 USB Debug Probe_0/CortexA53_0 ==</msg>
-<msg time="2024-07-02T12:53:56.684742" level="INFO">Attempting to start a fresh debug session with the created debugger</msg>
-<msg time="2024-07-02T12:53:56.684749" level="INFO">Debug session object : None</msg>
-<msg time="2024-07-02T12:53:56.684756" level="INFO">Attempting to connect to the core : CortexA53_0</msg>
-<msg time="2024-07-02T12:53:56.684762" level="INFO">Successfully connected to core : CortexA53_0</msg>
-<msg time="2024-07-02T12:53:56.684768" level="INFO">Attempting to reset the core</msg>
-<msg time="2024-07-02T12:53:56.684774" level="INFO">Core reset successfull!</msg>
-<msg time="2024-07-02T12:53:56.684779" level="INFO">Attempting to load output file to core...</msg>
-<msg time="2024-07-02T12:53:56.684785" level="INFO">Successfully loaded output file to core!</msg>
-<msg time="2024-07-02T12:53:56.685199" level="TRACE">Return: None</msg>
+<msg time="2024-07-02T14:41:38.713367" level="INFO">== Open Session is Texas Instruments XDS110 USB Debug Probe_0/CortexA53_0 ==</msg>
+<msg time="2024-07-02T14:41:38.713410" level="INFO">Attempting to start a fresh debug session with the created debugger</msg>
+<msg time="2024-07-02T14:41:38.713420" level="INFO">Debug session object : None</msg>
+<msg time="2024-07-02T14:41:38.713428" level="INFO">Attempting to connect to the core : CortexA53_0</msg>
+<msg time="2024-07-02T14:41:38.713435" level="INFO">Successfully connected to core : CortexA53_0</msg>
+<msg time="2024-07-02T14:41:38.713443" level="INFO">Attempting to reset the core</msg>
+<msg time="2024-07-02T14:41:38.713450" level="INFO">Core reset successfull!</msg>
+<msg time="2024-07-02T14:41:38.713457" level="INFO">Attempting to load output file to core...</msg>
+<msg time="2024-07-02T14:41:38.713464" level="INFO">Successfully loaded output file to core!</msg>
 <doc>Allows uesr to load the output file specified during CONFIGURE 
 onto the memory.
 It does the following:
@@ -208,150 +65,51 @@ It does the following:
     3. Resets the core
     4. Loads the output file onto the core 
 Appropriate errors are raised depending on which step fails.</doc>
-<status status="PASS" start="2024-07-02T12:53:53.784545" elapsed="2.900757"/>
+<status status="PASS" start="2024-07-02T14:41:35.731015" elapsed="2.982893"/>
+</kw>
+<kw name="SET BREAKPOINT AT SYMBOL" owner="DSS">
+<arg>gpio_led_blink_main</arg>
+<doc>Allows user to set breakpoint at a symbol. Raises an error if symbol 
+   address cannot be resolved by the debugger, or if a breakpoint cannot be set at
+   the resolved address.</doc>
+<status status="PASS" start="2024-07-02T14:41:38.714547" elapsed="0.137747"/>
 </kw>
 <kw name="RESUME" owner="DSS">
-<msg time="2024-07-02T12:53:56.686020" level="TRACE">Arguments: [  ]</msg>
-<msg time="2024-07-02T12:53:56.686272" level="DEBUG">Command to send: c
-t
-getTarget
-e
-</msg>
-<msg time="2024-07-02T12:53:56.686995" level="DEBUG">Answer received: !yro6</msg>
-<msg time="2024-07-02T12:53:56.687254" level="DEBUG">Command to send: c
-o6
-isHalted
-e
-</msg>
-<msg time="2024-07-02T12:53:56.757520" level="DEBUG">Answer received: !ybtrue</msg>
-<msg time="2024-07-02T12:53:56.757878" level="DEBUG">Command to send: c
-t
-getTarget
-e
-</msg>
-<msg time="2024-07-02T12:53:56.758596" level="DEBUG">Answer received: !yro7</msg>
-<msg time="2024-07-02T12:53:56.758821" level="DEBUG">Command to send: c
-o7
-run
-e
-</msg>
-<msg time="2024-07-02T12:54:06.794836" level="DEBUG">Answer received: !xro8</msg>
-<msg time="2024-07-02T12:54:06.795174" level="INFO">True</msg>
-<msg time="2024-07-02T12:54:06.795462" level="FAIL">*WARN* Failed to resume execution. Either there is an 
-                                 issue with the execution of the program, or execution has timed out.</msg>
-<msg time="2024-07-02T12:54:06.797707" level="DEBUG">Command to send: p
-ro8
-e
-</msg>
-<msg time="2024-07-02T12:54:06.800969" level="DEBUG">Answer received: !yscom.ti.ccstudio.scripting.environment.ScriptingException: com.ti.debug.engine.scripting.Target.run(): Timed out after 10000ms\n	at com.ti.debug.engine.scripting.ExecutionOperation.go(ExecutionOperation.java:68)\n	at com.ti.debug.engine.scripting.Target.run(Target.java:818)\n	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)\n	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)\n	at java.base/java.lang.reflect.Method.invoke(Unknown Source)\n	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n	at py4j.Gateway.invoke(Gateway.java:282)\n	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n	at py4j.commands.CallCommand.execute(CallCommand.java:79)\n	at py4j.GatewayConnection.run(GatewayConnection.java:238)\n	at java.base/java.lang.Thread.run(Unknown Source)\n</msg>
-<msg time="2024-07-02T12:54:06.801344" level="DEBUG">Traceback (most recent call last):
-  File "/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/dss.py", line 177, in resume
-    self.dss_execute_obj.run()
-  File "/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/dss_interface.py", line 378, in run
-    self.gateway.entry_point.getTarget().run()
-  File "/home/platsw/.local/lib/python3.10/site-packages/py4j/java_gateway.py", line 1322, in __call__
-    return_value = get_return_value(
-  File "/home/platsw/.local/lib/python3.10/site-packages/py4j/protocol.py", line 326, in get_return_value
-    raise Py4JJavaError(
-py4j.protocol.Py4JJavaError: An error occurred while calling o7.run.
-: com.ti.ccstudio.scripting.environment.ScriptingException: com.ti.debug.engine.scripting.Target.run(): Timed out after 10000ms
-	at com.ti.debug.engine.scripting.ExecutionOperation.go(ExecutionOperation.java:68)
-	at com.ti.debug.engine.scripting.Target.run(Target.java:818)
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
-	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
-	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
-	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
-	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
-	at py4j.Gateway.invoke(Gateway.java:282)
-	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
-	at py4j.commands.CallCommand.execute(CallCommand.java:79)
-	at py4j.GatewayConnection.run(GatewayConnection.java:238)
-	at java.base/java.lang.Thread.run(Unknown Source)
-
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/ti/test/stable_astra/astra/ASTRA/src/astra/ccs_dss/dss.py", line 181, in resume
-    raise AssertionError("""*WARN* Failed to resume execution. Either there is an
-AssertionError: *WARN* Failed to resume execution. Either there is an 
+<msg time="2024-07-02T14:41:39.015808" level="INFO">True
+True</msg>
+<doc>Allows user to resume execution of the program, once it has been loaded onto the core.
+Execution will resume untill another breakpoint has been hit or target halts
+or the running has timed out.</doc>
+<status status="PASS" start="2024-07-02T14:41:38.852743" elapsed="0.163329"/>
+</kw>
+<kw name="RESUME" owner="DSS">
+<msg time="2024-07-02T14:41:49.021443" level="INFO">True</msg>
+<msg time="2024-07-02T14:41:49.021932" level="FAIL">*WARN* Failed to resume execution. Either there is an 
                                  issue with the execution of the program, or execution has timed out.</msg>
 <doc>Allows user to resume execution of the program, once it has been loaded onto the core.
 Execution will resume untill another breakpoint has been hit or target halts
 or the running has timed out.</doc>
-<status status="FAIL" start="2024-07-02T12:53:56.685806" elapsed="10.115663">*WARN* Failed to resume execution. Either there is an 
+<status status="FAIL" start="2024-07-02T14:41:39.016621" elapsed="10.011390">*WARN* Failed to resume execution. Either there is an 
                                  issue with the execution of the program, or execution has timed out.</status>
 </kw>
 <kw name="DSS TEST TEARDOWN ENVIRONMENT" owner="Resources" type="TEARDOWN">
-<msg time="2024-07-02T12:54:06.803215" level="TRACE">Arguments: [  ]</msg>
 <kw name="DEBUGGER TERMINATE" owner="DSS">
-<msg time="2024-07-02T12:54:06.803806" level="TRACE">Arguments: [  ]</msg>
-<msg time="2024-07-02T12:54:06.804085" level="DEBUG">Command to send: c
-t
-getTarget
-e
-</msg>
-<msg time="2024-07-02T12:54:06.804921" level="DEBUG">Answer received: !yro9</msg>
-<msg time="2024-07-02T12:54:06.805259" level="DEBUG">Command to send: c
-o9
-halt
-e
-</msg>
-<msg time="2024-07-02T12:54:06.866245" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:54:06.866447" level="DEBUG">Command to send: c
-t
-getPythonGatewayStatus
-e
-</msg>
-<msg time="2024-07-02T12:54:06.866942" level="DEBUG">Answer received: !yi0</msg>
-<msg time="2024-07-02T12:54:06.867097" level="DEBUG">Command to send: c
-t
-getBreakpoint
-e
-</msg>
-<msg time="2024-07-02T12:54:06.867647" level="DEBUG">Answer received: !yro10</msg>
-<msg time="2024-07-02T12:54:06.867802" level="DEBUG">Command to send: c
-o10
-removeAll
-e
-</msg>
-<msg time="2024-07-02T12:54:06.925757" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:54:06.926064" level="DEBUG">Command to send: c
-o2
-terminate
-e
-</msg>
-<msg time="2024-07-02T12:54:07.420318" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:54:07.420417" level="DEBUG">Command to send: c
-o1
-stop
-e
-</msg>
-<msg time="2024-07-02T12:54:07.420985" level="DEBUG">Answer received: !yv</msg>
-<msg time="2024-07-02T12:54:07.421300" level="DEBUG">Exception while shutting down a socket
-Traceback (most recent call last):
-  File "/home/platsw/.local/lib/python3.10/site-packages/py4j/java_gateway.py", line 503, in quiet_shutdown
-    socket_instance.shutdown(socket.SHUT_RDWR)
-OSError: [Errno 9] Bad file descriptor</msg>
-<msg time="2024-07-02T12:54:07.421415" level="INFO">GOT PYGW STATUS as 0
+<msg time="2024-07-02T14:41:49.666983" level="INFO">GOT PYGW STATUS as 0
 
 **************************************************
 Terminating the debug session and Shutting down gateway.
 **************************************************
 Ending the gateway server.</msg>
-<msg time="2024-07-02T12:54:07.421530" level="TRACE">Return: None</msg>
 <doc>Allows user to halt execution and terminate the debugging session.</doc>
-<status status="PASS" start="2024-07-02T12:54:06.803631" elapsed="0.617962"/>
+<status status="PASS" start="2024-07-02T14:41:49.030273" elapsed="0.636823"/>
 </kw>
-<msg time="2024-07-02T12:54:07.421704" level="TRACE">Return: None</msg>
-<status status="PASS" start="2024-07-02T12:54:06.802637" elapsed="0.619116"/>
+<status status="PASS" start="2024-07-02T14:41:49.029234" elapsed="0.637977"/>
 </kw>
 <tag>SANITY</tag>
-<status status="FAIL" start="2024-07-02T12:53:47.275971" elapsed="20.145919">*WARN* Failed to resume execution. Either there is an 
+<status status="FAIL" start="2024-07-02T14:41:29.440795" elapsed="20.226518">*WARN* Failed to resume execution. Either there is an 
                                  issue with the execution of the program, or execution has timed out.</status>
 </test>
-<status status="FAIL" start="2024-07-02T12:53:47.227879" elapsed="20.194863"/>
+<status status="FAIL" start="2024-07-02T14:41:29.395776" elapsed="20.272309"/>
 </suite>
 <statistics>
 <total>

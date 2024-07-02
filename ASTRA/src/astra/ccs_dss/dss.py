@@ -4,7 +4,7 @@ and interacting with the DUT via JTAG
 """
 
 from robot.api.deco import library, keyword
-import dss_interface
+from astra.ccs_dss.dss_interface import dss_interface
 
 
 @library
