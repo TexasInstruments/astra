@@ -21,6 +21,20 @@ class DSS:
     """
     ROBOT_AUTO_KEYWORDS = False  # Disable turning every method automatically into a keyword
 
+    @keyword('JAVA CONFIGURE')
+    def java_configure(self,java_path:str,java_class_path:str):
+        """Allows user to set paths to Java's JRE and the Classpath
+
+        Args:
+            java_path (str): Path to Eclipse Java binaries
+            java_class_path (str): Java classpath which must contain DSS jar files
+        
+        Usage:
+            JAVA CONFIGURE    /home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java    /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/
+        """
+        self.mcpitf_ccs_jre_path = java_path
+        self.mcpitf_classpath = java_class_path
+
     @keyword('DEBUGGER CONFIGURE')
     def debugger_configure(self, ccxml_path: str, output_file_path: str, cpu_name: str, debug_probe_name: str, ccs_log_path: str, fail_on_timeout=True, timeout=10):
         """Allows user to set various configuration values for the debugger and target core
@@ -374,6 +388,10 @@ class DSS:
     # * ---------CLASS METHODS
 
     def __init__(self):
+        #Below methods are to configure java
+        self.mcpitf_ccs_jre_path = None
+        self.mcpitf_classpath = None
+        #Below members are for the DSS debugger
         self.gateway_port_number = None
         self.ccxml = None
         self.flash_file = None
@@ -396,7 +414,7 @@ class DSS:
     def _start_python_gatewayserver(self):
         print("*INFO* Attempting to start PythonGatewayServer")
         gateway_status = self.dss_execute_obj.start_gateway(
-            self.gateway_port_number)
+            self.gateway_port_number, self.mcpitf_ccs_jre_path, self.mcpitf_classpath)
         if (gateway_status == 50):
             raise AssertionError(
                 "*ERROR*Error while starting PythonGatewayServer! Verify that you $CLASSPATH is correct")

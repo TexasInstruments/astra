@@ -90,7 +90,6 @@ class DSSExecuteTestcase(object):
         self.gateway = JavaGateway(
             gateway_parameters=GatewayParameters(port=port_no))
         # print("Java gateway creation removed from __init__")
-        #!DEBUG STATEMENT
         print("Java Gateway created!")
 
     def __del__(self):
@@ -111,7 +110,7 @@ class DSSExecuteTestcase(object):
             raise AssertionError(
                 "*ERROR* Failure occurred while creating Gateway from Python to Java Server using Py4J") from e
 
-    def start_gateway(self, port_no):
+    def start_gateway(self, port_no, mcpitf_ccs_jre_path, mcpitf_classpath):
         """!
             This function starts the Python Gateway server. After Starting
             it checks if it is started or not. If not started with in 20 secs
@@ -122,16 +121,15 @@ class DSSExecuteTestcase(object):
             @return RET_SUCCESS : For Success
             @return ERR_CRITICAL_ERROR : For Failure
         """
-        #!DEBUG STATEMENT
-        print("Inside start_gateway() before running java cmd")
+
         # Start Py4J Gateway server
-        cmd = "\"%s/java\" -cp \"%s\" StartPythonGateway %s &" % (
-            MCPITF_CCS_JRE_PATH, MCPITF_CLASSPATH, str(port_no))
+        # cmd = "\"%s/java\" -cp \"%s\" StartPythonGateway %s &" % (
+            # MCPITF_CCS_JRE_PATH, MCPITF_CLASSPATH, str(port_no))
         # cmd = "/home/platsw/ti/ccs1210/ccs/eclipse/jre/bin/java -cp /usr/local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/stp/test_suites/ccs/dss/ StartPythonGateway " + str(port_no)
-        cmd = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp  /home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/ StartPythonGateway " + \
-            str(port_no)
-        # os.system("export CLASSPATH='$CLASSPATH:($pwd)'")
-        # cmd = "java -cp ./jar_files StartPythonGateway " + str(port_no)
+        # cmd = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp  /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/ StartPythonGateway " + \
+            # str(port_no)
+        cmd = f"{mcpitf_ccs_jre_path} -cp {mcpitf_classpath} StartPythonGateway {port_no}"
+
         try:
             self.java_pythongateway_process = subprocess.Popen(cmd, shell=True)
 
@@ -144,8 +142,6 @@ class DSSExecuteTestcase(object):
             sys.stdout.flush()
             return ERR_CRITICAL_ERROR
 
-        #!DEBUG STATEMENT
-        print("After cmd subprocess created, and after specific error handling")
         # Wait for it to start and check status.
         # It will check ten times before exiting.
         # If started assign ret_val to success, else to failure.
