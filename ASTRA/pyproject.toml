@@ -39,7 +39,8 @@ dependencies = [
     'pexpect >=4.9.0',
     'robotframework-dependencylibrary >=4.0.1',
     'robotframework-sshlibrary >=3.8.0',
-    'PyYAML >=6.0.1'
+    'PyYAML >=6.0.1',
+    'py4j>=0.10.9.7'
 ]
 
 [project.scripts]
