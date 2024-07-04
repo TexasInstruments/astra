@@ -18,7 +18,6 @@ ERR_CRITICAL_ERROR = 50  # Critical Error
 # MCPITF_CCS_JRE_PATH="/home/kalaivani/ti/ccs1250/ccs/eclipse/jre/bin"
 # XDCTOOLS_JAVA_HOME="/home/kalaivani/ti/ccs1250/ccs/eclipse/jre"
 
-# MCPITF_CLASSPATH = "/usr/local/staf/lib/JSTAF.jar:/usr/local/staf/samples/demo/STAFDemo.jar::/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar"
 MCPITF_CLASSPATH = "/usr/local/staf/lib/JSTAF.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/usr/local/staf/lib/JSTAF.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar"
 MCPITF_CCS_JRE_PATH = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin"
 XDCTOOLS_JAVA_HOME = "/home/platsw/ti/ccs1271/ccs/eclipse/jre"
