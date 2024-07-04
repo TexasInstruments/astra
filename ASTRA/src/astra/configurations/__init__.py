@@ -1,3 +1,1 @@
-"""
-Init file for configuration package.
-"""
+"""Init file for configuration"""
