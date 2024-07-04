@@ -56,4 +56,4 @@ include = ["*"]
 exclude = []
 
 [tool.setuptools.package-data]
-astra = ["**/*.json"]
+astra = ["**/*.json","**/*.jar", "**/*.class","**/*.java"]
