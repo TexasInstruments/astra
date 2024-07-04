@@ -1,1 +1,1 @@
-"""Init file for ccs_dss package"""
+"""Init file for ccs_dss package of astra"""
