@@ -1,4 +1,4 @@
-# Astra
+# ASTRA
 
 ASTRA(**A**utomated **S**ystem **T**est **R**obot **A**pplication) is an automation framework designed to elevate you testing processes and offer unprecedented efficiency and accuracy at your workbench.
 
@@ -25,14 +25,42 @@ Astra makes use of the highly extensible [Robot Framework](https://robotframewor
 
 <mark>It is recommended to create a virtual environment and install astra within the environment</mark> . 
 
-You may choose not to do so and install astra directly by doing `pip install astra` 
+You may choose not to do so and install astra directly by doing `pip install astra` .
 
-To install astra inside a virtual environment, follow the below steps. 
+Before installation of astra, ensure that the appropriate proxies are configured. To configure proxies, see below : 
 
+#### Linux proxy setting :
+Open your linux terminal and enter the following:
+```
+export HTTPS_PROXY=http://webproxy.ext.ti.com:80
+export https_proxy=http://webproxy.ext.ti.com:80
+export HTTP_PROXY=http://webproxy.ext.ti.com:80
+export http_proxy=http://webproxy.ext.ti.com:80
+export ftp_proxy=http://webproxy.ext.ti.com:80
+export FTP_PROXY=http://webproxy.ext.ti.com:80
+export no_proxy=ti.com
+export NO_PROXY=ti.com
+```
+
+#### Windows proxy setting :
+Open command prompt in windows as enter the following:
+```
+set HTTPS_PROXY=http://webproxy.ext.ti.com:80
+set https_proxy=http://webproxy.ext.ti.com:80
+set HTTP_PROXY=http://webproxy.ext.ti.com:80
+set http_proxy=http://webproxy.ext.ti.com:80
+set ftp_proxy=http://webproxy.ext.ti.com:80
+set FTP_PROXY=http://webproxy.ext.ti.com:80
+set no_proxy=ti.com 
+set NO_PROXY=ti.com
+```
+
+___
+Once proxy configuration is complete, to install astra inside a virtual environment, follow the below steps:
 
 ### Creating a python virtual environment
 
-> **NOTE:** This assume you have python 3.10 atleast and ```python``` command runs ```python3```
+> **NOTE:** This assume you have python 3.10 atleast and `python` command runs `python3`. Check your python version before proceeding.
 
 
 1. Create a virtual environment  
@@ -50,7 +78,7 @@ To install astra inside a virtual environment, follow the below steps.
 
 This ensures that all the dependent packages of astra do not tamper with pre-installed packaged on your system.
 
-> **_NOTE_** : If you have exited the virtual environment using `deactivate`, then entering into the virtual environment again is required in order to use ASTRA. You can do so by repeating Step 2
+> ***NOTE*** : If you have exited the virtual environment using `deactivate`, then entering into the virtual environment again is required in order to use ASTRA. You can do so by repeating Step 2
 
 # How to use
 
@@ -66,22 +94,26 @@ To create your own test suites and test cases, do the following :
 Astra is a *keyword driven* framework which allows you to define any test flow of your choice, with several additional functionalities. Test suites and test cases are a way to manage your testing flows. 
 
 1. Ensure that your `Resources.resource` file has the appropriate Library imports. Library imports have `astra` as the root folder. If imports are not successful, they will be highlighted in red.
-    - For example, if one wants to import the DUT library, they must do so by typing : `astra.dut.dut.Dut`. The path is resolved as : _astra.<folder_name>.<subfolder_name(s)>.<filename>.<classname>_
-
-2. Open the folder containing test suites and test cases using : <<>>
+    - For example, if one wants to import the DUT library, they must do so by typing : `astra.dut.dut.Dut`. The path is resolved as : *astra.<folder_name>.<subfolder_name(s)>.<filename>.<classname>*
+2. Open the folder containing test suites and test cases using the file browser. To open a fresh directory, go to ***File --> Open Directory***
 3. Ensure that the test suites and test cases have the appropriate `Resource.resource` file imported (if any, recommended) along with any other imports/variables. 
 4. To edit a testcase, double click on the testcase and edit/add/delete execution steps. 
     - The procedure is very intuitive as the editor will highlight the required compulsory and optional arguments for the keywords.
-    - By using the search functionality in the <<>>, one can search for all the present keywords, or specific keywords and their documentation.
+    - One can use ***Tools --> Search Keywords*** (or the F5 key),and search for all the present keywords, or specific keywords and their documentation.
     - Hovering over a keyword will show you its documentation inside the editor. By holding `Ctrl` and clicking on the documentation, it will open in a new adjustable size window.
-4. To run testcases/test suites, click on the ones to be run in the //?// window in the GUI and go to the //Run tab, and click on the *Start* button. 
-5. The //progress of the execution should be visible on the UI. Once the selected tests have been run, the result will be visible on the //window in the UI.
-6. In order to view the detailed logs and report of the test execution, click on the `Logs` button in the astra GUI. This will open the logs in your default browser
+    ![alt text](doc/images/hover_docs.png)
+4. To run testcases/test suites, click on the tests(after opening their parent test suites) to be run in the *Test Suites* window in the GUI and go to the ***Run*** tab, and click on the ***Start*** button. 
+5. The progress of the execution should be visible on the console log. Once the selected tests have been run, the result will be visible on the console log itself.
+6. In order to view the detailed logs and report of the test execution, click on the ***Log*** button in the astra GUI. This will open the logs in your default browser
 7. Log navigation is extremely intuitive and has several search and segregation features.
 
-> **_TIP!_** - To get more detailed information in your logs, go to the `Run` tab and in the `Arguments` section, add the argument : `--loglevel TRACE` . This will return detailed logs, with more input/output information as well as error tracebacks for easy debugging during failures.
+> ***TIP!*** - To get more detailed information in your logs, go to the ***Run*** tab and in the ***Arguments*** section, add the argument : `--loglevel TRACE` . This will return detailed logs, with more input/output information as well as error tracebacks for easy debugging during failures.
 
-Below is one of the method of arranging your files. You can use any method.
+> ***TIP!*** To save your output logs to a particular folder, go to the ***Run*** tab and in the ***Arguments*** section, add the argument :
+`-d /path/to/output_directory`
+
+
+Below is one of the method of arranging your files. You can use any method. 
 
 ```
 Project
@@ -96,9 +128,9 @@ Project
 │   ├── some_other.resource
 │   ├── custom_library.py
 │   ├── variables.py
+│   ├── data.json
 │   ├── ...
 │
-├── .gitlab-ci.yml
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
@@ -107,7 +139,9 @@ Project
 
 
 ## Contributing
+> Go through the section ***Building development Environment*** and develop your astra plugins.
 
+Ask for a review from the maintainers.
 
 ## License
 
@@ -117,7 +151,7 @@ Copyright (C) {2024} Texas Instruments Incorporated - http://www.ti.com/
 
 ALL RIGHTS RESERVED
 
-# Building development Environment
+# Building a development environment
 
 > **NOTE:** This assume you have python 3.10 atleast and ```python``` command runs ```python3```
 
@@ -137,6 +171,7 @@ Do the following steps to make a development environment for extending astra.
 3. Create the following directory structure
     ```
     root
+    ├── .venv
     ├── LICENSE
     ├── pyproject.toml
     ├── README.md
@@ -144,6 +179,7 @@ Do the following steps to make a development environment for extending astra.
         └── astra
             └── plugin1
                 ├── __init__.py
+                ├── file.py
                 └── plugin1_data_files
                     ├── data_file
                 ├── plugin1_logic.py
@@ -152,7 +188,7 @@ Do the following steps to make a development environment for extending astra.
                 ├── plugin2_logic.py
     ```
 
-4. Write your scripts under the the source/astra folder.
+4. Write your scripts under the the src/astra folder.
 
     Ensure the following while developing.  
     - Each component should have a folder which is a package by adding a ```__init__.py``` file.
@@ -240,8 +276,8 @@ twine upload -r local dist/*
 
 
 
-# Extra
-### VS CODE EXTENSION TO USE (IN Case working on VS code)
+# Extras
+### VS CODE EXTENSIONS for syntax highlighting
 
 **Name: RobotCode - Robot Framework Support**  
 Id: d-biehl.robotcode  
