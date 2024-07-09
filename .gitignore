@@ -1,0 +1,6 @@
+.venv
+requirements.txt
+tests
+sample
+__pycache__
+astra.egg-info
