@@ -4,6 +4,9 @@ Utility keywords to perform fetching actions with JIRA
 import json
 import requests
 from requests.auth import HTTPBasicAuth
+import csv
+import shutil
+from tempfile import NamedTemporaryFile
 
 from robot.api.deco import library, keyword
 from robot.api.interfaces import ListenerV3
@@ -49,10 +52,12 @@ class JiraUtils(ListenerV3):
                 headers=self.headers,
                 timeout=self.jira_timeout
             ))
+        print("\n",type(self.test_response_list),"\n")
         for res in self.test_response_list:
             if res.status_code == 200:
-                details_test_setup = res.json()['fields']['customfield_19800']
-                print(f"*INFO* : Test setup data: {details_test_setup} \n")
+                details_test_setup = res.json()['fields']
+                issueType = res.json()['fields'] ['issuetype']
+                print(f"*INFO* : Test setup data: {details_test_setup} \n {issueType}")
             else:
                 raise AssertionError("Testcase not found!")
 
@@ -185,8 +190,8 @@ class JiraUtils(ListenerV3):
 
     def __init__(self):
         self.config = {"JIRA_BASE_URL": "https://jira.itg.ti.com/rest/api/2/",
-                       "JIRA_USER_ID": "a0510831",
-                       "JIRA_API_KEY": "CaMFuPagMK3E2GNkQ2vF7m1Sj4iivBPyUexPpc"}
+                       "JIRA_USER_ID": "a0503470",
+                       "JIRA_API_KEY": "GUDIhpmeYPsOBobSpNI7bRb024Ppcsvu8eQ5NT"}
 
         self.update_results = False
 
@@ -282,3 +287,96 @@ class JiraUtils(ListenerV3):
                         "*INFO* Testcase(s) updated successfully with test run information!")
                 else:
                     raise AssertionError("Error while updating testcase(s)")
+                
+    def create_test_case(self):
+        
+        #https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#api-api-2-issue-bulk-post-request-body
+        #http://localhost:8080/rest/api/2/issue/createmeta?projectKeys=JRA&issuetypeNames=Bug&expand=projects.issuetypes.fields
+
+        response = requests.request(
+                "POST",
+                self.config["JIRA_BASE_URL"] + "issue/",
+                auth=self.auth,
+                headers=self.headers,
+                timeout=self.jira_timeout,
+                json={"fields":{"project":{"id": "49214"},
+                                 "issuetype":{"name": "Test Case","id": "12200"}, #This is the test case same way ID needs to be figured for Req
+                                 "summary": "[NW_AM64_TEST]- test case creation",
+                                 "description": "Creating Test Case with Json via REST API",
+                                 "priority":{"id":"3"},
+                                 "labels":["NET_TEST"],
+                                 "reporter":{"name":"a0503470"},
+                                 "customfield_23300": {"id": "41500"}
+                                }
+                      }
+                
+                #{"project":{"id": 49214},"summary": "[NW_AM64_TEST]- test case creation","description": "Creating Test Case with Json via REST API","priority":"P1-Urgent","issuetype": {"name": "Test Case","id": 12200}}
+            )
+        #print(json.dumps(json.loads(response.text),indent=4,separators=(",", ": "),sort_keys=True))
+        print(json.dumps(json.loads(response.text),separators=(",", ": "),sort_keys=True, indent=4))
+    
+    def read_csv_file_into_json(self, csvfilepath:str):
+        
+        self.Csv2JsonData={}
+        
+        with open(csvfilepath, 'r', encoding='utf-8') as csvf:
+            
+            self.Csv2JsonData = csv.DictReader(csvf)
+            
+            for data in self.Csv2JsonData:
+                print(f"{data['Requirement Summary']}\n")        
+        return 0
+    
+    def update_rw_csvfile_with_testcase_jiraid(self,csvfilepath:str):
+        
+        temp = NamedTemporaryFile(mode='w', delete=False)
+        headers=['S.No', 'Requirement Summary', 'Requirement', 'Test Case Summary', 'Test Cases', 'Test Type', 'Steps to Verify', 'Automation Status', 'PassCriteria', 'Result']
+        
+        with open(csvfilepath, 'r') as csvfile, temp:
+            read = csv.DictReader(csvfile, fieldnames=headers)
+            write = csv.DictWriter(temp, fieldnames=headers)
+            #print("Outside...\n")
+            S_No=1
+            for rowdata in read:
+                #print("Inside For...\n")
+                if (rowdata['Requirement Summary']!=None):
+                    #print("Updating S.No with same data \n")
+                    print(rowdata['Requirement Summary'])
+                    #rowdata = {'S.No': S_No, 'Requirement Summary': rowdata['Requirement Summary'], 'Requirement': '', 'Test Case Summary': '', 'Test Cases': '', 'Test Type': '', 'Steps to Verify': '', 'Automation Status': '', 'PassCriteria': '', 'Result': ''}
+                    #print(f"Updating row data with Requirement Summary as {rowdata['Requirement Summary']}\n")
+                    #write.writerow(rowdata)
+                    #S_No+=1
+                    
+        #shutil.move(temp.name, csvfilepath)
+        
+        return 0
+    
+    def get_issue_type(self):
+        
+        response = requests.request(
+                "GET",
+                #"https://jira.itg.ti.com/rest/api/2/issue/createmeta/49214/issuetypes/12200",
+                "https://jira.itg.ti.com/rest/api/2/issue/SYSTEST-13",
+                auth=self.auth,
+                headers=self.headers
+            )
+        
+        #print(json.dumps(json.loads(response.text), sort_keys=True, indent=4, separators=(",", ": ")))
+        print(json.dumps(json.loads(response.text),indent=4,separators=(",", ": "),sort_keys=True))
+        
+        pass
+
+if __name__ == '__main__':
+    
+    JRAPI = JiraUtils()
+    
+    #JRAPI.jira_fetch_test('SYSTEST-13')
+    #JRAPI.get_issue_type()
+    
+    #JRAPI.create_test_case()
+    
+    #JRAPI.read_csv_file_into_json('/home/prudhvi/Documents/AM64_EVM/P0.csv')
+    print(JRAPI.update_rw_csvfile_with_testcase_jiraid('/home/prudhvi/Documents/AM64_EVM/P0.csv'))
+    
+    
+
