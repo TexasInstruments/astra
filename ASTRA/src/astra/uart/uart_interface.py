@@ -134,7 +134,7 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
 
     @keyword('EXPECT STRING AT UART PORT')
     def expect_string_at_uart_port(
-            self, expected_string, timeout: float = 10.0):
+            self, expected_string, timeout: float ):
         """Check for the expected string (case-sensitive)
             
             NOTE: In case expected string is not found, it will print whatever
@@ -211,7 +211,7 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
                 -- sends auto power through uart
         """
         try:
-            if not self.connect_flag or not self.port_init_status:
+            if  not self.connect_flag or not self.port_init_status:
                 raise AssertionError("Connection error error,"
                                      + "check if port connect command"
                                      + "and/or port initialisation command is given")

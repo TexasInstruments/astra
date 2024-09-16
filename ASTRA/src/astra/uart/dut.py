@@ -4,8 +4,9 @@ Inherits the UartInterface class to enable usage of Uart Interface to flash.
 Uses XModem1k protocol to flash the file and enable automation headers 
 """
 
-from xmodem import XMODEM1k
 
+from hashlib import md5
+from xmodem import XMODEM1k
 from robot.api import logger
 from robot.api.deco import keyword,library
 
@@ -43,6 +44,34 @@ class Dut(UartInterface):
         self.expect_string_at_uart_port("CCCC")
         flash_status = self._send_file_with_xmodem(file_path=file_path,timeout=timeout)
         logger.info('flash status = ' + str(flash_status))
+
+
+
+    @keyword('SEND FILE THROUGH UART')
+    def send_file_through_uart(self, file_path, timeout:int=10):
+        #setup {_connect} and teardown {_disconnect} inherited from the parent class
+
+        """Flash the DUT with file using UART
+        
+            Args:
+            @param file_path (str): file path to search the file path at, including extension
+            @param timeout (int):  timeout for the flasher. Defaults to 10 min
+
+            Usage:
+                DUT.SEND FILE THROUGH UART  |   /home/app.tifs  |   2
+                    -- Flashes "/home/app.tifs" file onto DUT within a timelimit of 2 min
+                
+                DUT.SEND FILE THROUGH UART  |   ${TIFS_FILE_PATH}
+                    -- Flashes file mentioned in the TIFS_FILE_PATH variable within a timelimit
+                        of 10 min (default)
+        """
+        
+        flash_status = self._send_file_with_xmodem(file_path=file_path,timeout=timeout)
+        logger.info('flash status = ' + str(flash_status))
+
+
+        return md5(file_path)
+
 
     #* --------CLASS METHODS
 
@@ -90,4 +119,4 @@ class Dut(UartInterface):
             xmodem = XMODEM1k(getc=getc,putc=putc)
             status_xmodem = xmodem.send(file, quiet=True, timeout=timeout, retry=10)
         return status_xmodem
-    
+

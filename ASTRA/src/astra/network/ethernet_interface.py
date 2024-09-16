@@ -1,5 +1,5 @@
 """
-EthernetInterface is responsible for the getting information related to ehernet ports devices over UART.
+UartInterface is responsible for the handling Serial Communication between devices over UART.
 It is creating the Serial object and closing the connection with proper exception handling.
 """
 
@@ -12,7 +12,7 @@ from astra.uart.uart_interface import UartInterface
 
 
 @library
-class EthernetInterface(UartInterface):  
+class EthernetInterface(UartInterface):  # pylint: disable = too-many-instance-attributes
     """network Interface class to define all the interface of the network parameters.
     .
     """
@@ -44,6 +44,10 @@ class EthernetInterface(UartInterface):
                     checks for expected  string while waiting for 20 s
         """
         try:
+            # check for serial connection established or not 
+            # if  not self.connect_flag or not self.port_init_status:
+            #     self.connect_to_uart_port('/dev/ttyUSB0')
+
 
             # Send the ifconfig command
             ifconfig_output = self.send_command_and_verify("ifconfig "+port_name,
@@ -69,3 +73,4 @@ class EthernetInterface(UartInterface):
 
     def __init__(self): #pylint:disable = useless-parent-delegation
         super().__init__()
+        
