@@ -2,11 +2,10 @@
 Utility keywords to perform fetching actions with JIRA
 """
 import json
+import os
 import requests
 from requests.auth import HTTPBasicAuth
 import csv
-import shutil
-from tempfile import NamedTemporaryFile
 
 from robot.api.deco import library, keyword
 from robot.api.interfaces import ListenerV3
@@ -288,10 +287,18 @@ class JiraUtils(ListenerV3):
                 else:
                     raise AssertionError("Error while updating testcase(s)")
                 
-    def create_test_case(self):
+    def _create_test_case(self, summary):
+
+        """        
+        Please don't use this method as this is completely made for custom use only.
         
         #https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#api-api-2-issue-bulk-post-request-body
         #http://localhost:8080/rest/api/2/issue/createmeta?projectKeys=JRA&issuetypeNames=Bug&expand=projects.issuetypes.fields
+
+        """
+        
+
+        summary = "[NW_AM64_TEST] - Test NW Concurrencies with "+ summary
 
         response = requests.request(
                 "POST",
@@ -300,11 +307,11 @@ class JiraUtils(ListenerV3):
                 headers=self.headers,
                 timeout=self.jira_timeout,
                 json={"fields":{"project":{"id": "49214"},
-                                 "issuetype":{"name": "Test Case","id": "12200"}, #This is the test case same way ID needs to be figured for Req
-                                 "summary": "[NW_AM64_TEST]- test case creation",
-                                 "description": "Creating Test Case with Json via REST API",
+                                 "issuetype":{"name": "Test Case","id": "12200"}, #This is the test case ID, same ID needs to be figured out for Req
+                                 "summary": summary,
+                                 "description": "Test above mentioned Netowrk port concurrency on AM64 SoC. All these issues are related to the EPIC SYSTEST-9",
                                  "priority":{"id":"3"},
-                                 "labels":["NET_TEST"],
+                                 "labels":["NET_TEST","P1"],
                                  "reporter":{"name":"a0503470"},
                                  "customfield_23300": {"id": "41500"}
                                 }
@@ -314,8 +321,52 @@ class JiraUtils(ListenerV3):
             )
         #print(json.dumps(json.loads(response.text),indent=4,separators=(",", ": "),sort_keys=True))
         print(json.dumps(json.loads(response.text),separators=(",", ": "),sort_keys=True, indent=4))
+        
+        if response.status_code == 400:
+            raise AssertionError(
+                """Returned if the request is invalid because:
+                    * no content is sent.
+                    * the issue type name exceeds 60 characters.
+                    * a subtask issue type is requested on an instance where subtasks are disabled""")
+        elif response.status_code == 401:
+            raise AssertionError(
+                """Fetching testcase(s) from JIRA failed as user credentials
+                                 specified in the object is not valid. Recheck your user id and 
+                                 JIRA API key. 
+                                 Update them if necessary using the JIRA UPDATE USER ID
+                                 and JIRA UPDATE API KEY keywords respectively.
+                                 """)
+        
+        elif response.status_code == 403:
+            raise AssertionError(
+                """Fetching testcase(s) from JIRA failed as user credentials
+                                 specified in the object is not valid. Recheck your user id and 
+                                 JIRA API key. 
+                                 Update them if necessary using the JIRA UPDATE USER ID
+                                 and JIRA UPDATE API KEY keywords respectively.
+                                 """)
+        
+        elif response.status_code == 409:
+            raise AssertionError(
+                """Fetching testcase(s) from JIRA failed as user credentials
+                                 specified in the object is not valid. Recheck your user id and 
+                                 JIRA API key. 
+                                 Update them if necessary using the JIRA UPDATE USER ID
+                                 and JIRA UPDATE API KEY keywords respectively.
+                                 """)
+        elif response.status_code == 201:
+            print(f"Issue created successfully :\t", (json.loads(response.text))['key'])
+
+
+        print(f"Actual response:\t{response.status_code}")
+
+        response = json.loads(response.text)
+
+        print(response['key'])
+
+        return (response)
     
-    def read_csv_file_into_json(self, csvfilepath:str):
+    def _read_csv_file_into_json(self, csvfilepath:str):
         
         self.Csv2JsonData={}
         
@@ -327,36 +378,54 @@ class JiraUtils(ListenerV3):
                 print(f"{data['Requirement Summary']}\n")        
         return 0
     
-    def update_rw_csvfile_with_testcase_jiraid(self,csvfilepath:str):
+    def _update_rw_csvfile_with_testcase_jiraid(self,csvfilepath:str):
+
+        """
+        Please don't use this method as this is completely made for custom use only.
         
-        temp = NamedTemporaryFile(mode='w', delete=False)
-        headers=['S.No', 'Requirement Summary', 'Requirement', 'Test Case Summary', 'Test Cases', 'Test Type', 'Steps to Verify', 'Automation Status', 'PassCriteria', 'Result']
+        """
         
-        with open(csvfilepath, 'r') as csvfile, temp:
-            read = csv.DictReader(csvfile, fieldnames=headers)
-            write = csv.DictWriter(temp, fieldnames=headers)
-            #print("Outside...\n")
-            S_No=1
-            for rowdata in read:
-                #print("Inside For...\n")
-                if (rowdata['Requirement Summary']!=None):
-                    #print("Updating S.No with same data \n")
-                    print(rowdata['Requirement Summary'])
-                    #rowdata = {'S.No': S_No, 'Requirement Summary': rowdata['Requirement Summary'], 'Requirement': '', 'Test Case Summary': '', 'Test Cases': '', 'Test Type': '', 'Steps to Verify': '', 'Automation Status': '', 'PassCriteria': '', 'Result': ''}
-                    #print(f"Updating row data with Requirement Summary as {rowdata['Requirement Summary']}\n")
-                    #write.writerow(rowdata)
-                    #S_No+=1
-                    
-        #shutil.move(temp.name, csvfilepath)
+        readheaders=['S.No', 'Requirement Summary', 'Requirement', 'Test Case Summary', 'Test Case', 'Test Type', 'Steps to Verify', 'Automation Status', 'PassCriteria', 'Result']
+        writeheaders=['S.No', 'Requirement Summary', 'Requirement', 'Test Case Summary','Test Case']
+        
+        with open(csvfilepath, 'r') as readcsvfile:
+            print(f"Opening {csvfilepath} file to read... \n")
+            
+            with open(os.path.dirname(csvfilepath)+"\\P3_Out_Updated_with_JiraID.csv", 'w', newline='') as writecsvfile:
+                print(f"Creating P3_Out_Updated_with_JiraID.csv file to write... \n")
+                
+                read = csv.DictReader(readcsvfile, fieldnames=readheaders)    
+                write = csv.DictWriter(writecsvfile, fieldnames=writeheaders)
+                S_No=1
+                write.writeheader()
+
+                for rowdata in read:
+                
+                    if (rowdata['Requirement Summary']!=None and rowdata['Requirement Summary']!='Requirement Summary'):
+
+                        responseDict = JiraUtils._create_test_case(self, rowdata['Requirement Summary'])
+                        print(f"{rowdata['Requirement Summary']} --> {responseDict['key']} \n")
+                        write.writerow({'S.No':S_No,'Requirement Summary':rowdata['Requirement Summary'],'Test Case': responseDict['key']})#,'Requirement':'','Test Case Summary':'','Test Case':''})
+                        S_No+=1
         
         return 0
     
-    def get_issue_type(self):
+    def get_issue_type(self, issue):
+        
+        """
+            Get_Issue_Type Use this method as a test to get details about the issue type and details like ID.
+
+            Give the issue ID as a parameter for this method 'SYSTEST-10'
+            get_issue_type('SYSTEST-10')
+
+            get_issue_type | SYSTEST-10
+        
+        """
         
         response = requests.request(
                 "GET",
                 #"https://jira.itg.ti.com/rest/api/2/issue/createmeta/49214/issuetypes/12200",
-                "https://jira.itg.ti.com/rest/api/2/issue/SYSTEST-13",
+                "https://jira.itg.ti.com/rest/api/2/issue/"+issue,
                 auth=self.auth,
                 headers=self.headers
             )
@@ -364,19 +433,38 @@ class JiraUtils(ListenerV3):
         #print(json.dumps(json.loads(response.text), sort_keys=True, indent=4, separators=(",", ": ")))
         print(json.dumps(json.loads(response.text),indent=4,separators=(",", ": "),sort_keys=True))
         
-        pass
+        return 0
+    
+    def update_issue_field(self, issueID):
+
+        payload = json.dumps("a0513127")
+
+        response = requests.request(
+                "GET",
+                self.config["JIRA_BASE_URL"] + "issue/" + issueID + "/watchers",
+                auth=self.auth,
+                headers=self.headers
+            )
+        
+        print(f"Response Code {response.status_code}")
+        
+        print(json.dumps(json.loads(response.text),indent=4,separators=(",", ": "),sort_keys=True))
+
+        return 0
+    
 
 if __name__ == '__main__':
     
     JRAPI = JiraUtils()
     
     #JRAPI.jira_fetch_test('SYSTEST-13')
-    #JRAPI.get_issue_type()
+    #JRAPI.get_issue_type('SYSTEST-10')
     
-    #JRAPI.create_test_case()
+    #JRAPI._create_test_case("Linux  CPSW, Linux ICSSG")
     
-    #JRAPI.read_csv_file_into_json('/home/prudhvi/Documents/AM64_EVM/P0.csv')
-    print(JRAPI.update_rw_csvfile_with_testcase_jiraid('/home/prudhvi/Documents/AM64_EVM/P0.csv'))
+    #JRAPI._read_csv_file_into_json('/home/prudhvi/Documents/AM64_EVM/P0.csv')
+    #JRAPI._update_rw_csvfile_with_testcase_jiraid('C:\\Work\\0_AM64_NW\\P3.csv')
     
+    JRAPI.update_issue_field('SYSTEST-12')
     
 
