@@ -437,18 +437,23 @@ class JiraUtils(ListenerV3):
     
     def update_issue_field(self, issueID):
 
-        payload = json.dumps("a0513127")
+        payload = {
+            "emailAddress": "s-sadik@ti.com",
+            "key": "JIRAUSER89618",
+            "name": "a0513127"
+        }
 
         response = requests.request(
-                "GET",
-                self.config["JIRA_BASE_URL"] + "issue/" + issueID + "/watchers",
+                "POST",
+                url=self.config["JIRA_BASE_URL"] + "issue/" + issueID + "/watchers",
                 auth=self.auth,
-                headers=self.headers
-            )
+                headers=self.headers,
+                data="Sadik Sadik")
         
         print(f"Response Code {response.status_code}")
-        
-        print(json.dumps(json.loads(response.text),indent=4,separators=(",", ": "),sort_keys=True))
+        print(f"Response Text {response.text}")
+        #print(json.dumps(json.loads(response.text)),indent=4,separators=(",", ": "),sort_keys=True)
+        #print(json.dumps(json.loads(response.text),separators=(",", ": "),sort_keys=True, indent=4))
 
         return 0
     
