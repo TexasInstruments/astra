@@ -13,7 +13,6 @@ from astra.uart.uart_interface import UartInterface
 
 
 
-#NFS commands
 
 
 @library
@@ -229,7 +228,7 @@ class SDCard(UartInterface):  # pylint: disable = too-many-instance-attributes
 
             print(dut_name+ "login")
 
-            self.expect_string_at_uart_port(dut_name+" login",50)
+            self.expect_string_at_uart_port(dut_name+" login",100)
             
 
             command_status = self.send_command_and_verify("root","root@"+dut_name,10)
