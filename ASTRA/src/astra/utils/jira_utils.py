@@ -6,6 +6,7 @@ import os
 import requests
 from requests.auth import HTTPBasicAuth
 import csv
+from jira import JIRA
 
 from robot.api.deco import library, keyword
 from robot.api.interfaces import ListenerV3
@@ -435,23 +436,18 @@ class JiraUtils(ListenerV3):
         
         return 0
     
-    def update_issue_field(self, issueID):
-
-        payload = {
-            "emailAddress": "s-sadik@ti.com",
-            "key": "JIRAUSER89618",
-            "name": "a0513127"
-        }
+    def add_watcher_to_issue(self, issueID, AID):
 
         response = requests.request(
                 "POST",
                 url=self.config["JIRA_BASE_URL"] + "issue/" + issueID + "/watchers",
                 auth=self.auth,
                 headers=self.headers,
-                data="Sadik Sadik")
+                json=AID)
         
         print(f"Response Code {response.status_code}")
         print(f"Response Text {response.text}")
+
         #print(json.dumps(json.loads(response.text)),indent=4,separators=(",", ": "),sort_keys=True)
         #print(json.dumps(json.loads(response.text),separators=(",", ": "),sort_keys=True, indent=4))
 
@@ -470,6 +466,6 @@ if __name__ == '__main__':
     #JRAPI._read_csv_file_into_json('/home/prudhvi/Documents/AM64_EVM/P0.csv')
     #JRAPI._update_rw_csvfile_with_testcase_jiraid('C:\\Work\\0_AM64_NW\\P3.csv')
     
-    JRAPI.update_issue_field('SYSTEST-12')
+    JRAPI.add_watcher_to_issue('SYSTEST-12', 'a0513127')
     
 
