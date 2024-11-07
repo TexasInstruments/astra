@@ -1,0 +1,18 @@
+{
+    "automation_header_type":
+    {
+        "type": 
+        {
+            "msp432":
+            {
+                "set_dut_cmd": "auto set dut am64xx-evm",
+                "boot_modes":
+                {
+                    "uart" : "auto sysboot DCB0",
+                    "ospi" : "auto sysboot CE40",
+                    "sdcard" : "auto sysboot C36C"
+                }
+            }            
+        }
+    }    
+}

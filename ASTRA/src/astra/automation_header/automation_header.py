@@ -169,6 +169,7 @@ class AutomationHeader(UartInterface):
             if self.automation_header is None:
                 raise AssertionError("No automation header connected")
             self.board_dict = self._get_board_control_dictionary(dut_type)
+            print(self.board_dict)
             for key in self.board_dict["automation_header_type"]["type"].keys(
             ):
                 if key == self.automation_header:
