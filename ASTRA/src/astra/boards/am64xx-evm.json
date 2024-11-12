@@ -1,0 +1,20 @@
+{
+    "automation_header_type":
+    {
+        "type": 
+        {
+            "msp432":
+            {
+                "set_dut_cmd": "auto set dut am64xx-evm",
+                "boot_modes":
+                {
+                    "mmc":"0243", 
+                    "uart":"0D3B", 
+                    "ospi":"0273", 
+                    "usbmsc":"0153", 
+                    "eth":"0023"
+                }
+            }            
+        }
+    }    
+}
