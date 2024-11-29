@@ -138,7 +138,7 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
 
     @keyword('EXPECT STRING AT UART PORT')
     def expect_string_at_uart_port(
-            self, expected_string, timeout: float ):
+            self, expected_string, timeout: float = 5.0):
         """Check for the expected string (case-sensitive)
             
             NOTE: In case expected string is not found, it will print whatever
