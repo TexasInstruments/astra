@@ -55,7 +55,7 @@ class JiraUtils(ListenerV3):
         print("\n",type(self.test_response_list),"\n")
         for res in self.test_response_list:
             if res.status_code == 200:
-                details_test_setup = res.json()['fields']
+                details_test_setup = res.json()['fields']['customfield_19800']
                 issueType = res.json()['fields'] ['issuetype']
                 print(f"*INFO* : Test setup data: {details_test_setup} \n {issueType}")
             else:
@@ -467,5 +467,3 @@ if __name__ == '__main__':
     #JRAPI._update_rw_csvfile_with_testcase_jiraid('C:\\Work\\0_AM64_NW\\P3.csv')
     
     JRAPI.add_watcher_to_issue('SYSTEST-12', 'a0513127')
-    
-

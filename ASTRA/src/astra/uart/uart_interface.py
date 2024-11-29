@@ -68,6 +68,8 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
             CONNECT TO UART PORT    |   ${PORT}
                 -- connects to port defined in ${PORT}
         """
+        logger.info(f"The uart port to be connected to is {port}")
+        logger.info(f"The uart port to be connected to is {port}")
         self.port = port
         self.set_uart_port(self.port)
 
@@ -91,6 +93,8 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
             DISCONNECT FROM UART PORT    |   ${PORT}
                 -- disconnects from serial uart port defined in ${PORT}
         """
+        logger.info(f"The uart port to be disconnected to is {port}")
+        logger.console(f"The uart port to be disconnected to is {port}")
         self.port = port
         self._disconnect_uart_port()
         self.connect_flag = False
@@ -134,7 +138,7 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
 
     @keyword('EXPECT STRING AT UART PORT')
     def expect_string_at_uart_port(
-            self, expected_string, timeout: float ):
+            self, expected_string, timeout: float = 5.0):
         """Check for the expected string (case-sensitive)
             
             NOTE: In case expected string is not found, it will print whatever
@@ -157,6 +161,8 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
                 -- search for literal 'hello world' within 30 seconds
             
         """
+        logger.info(f"The expected string at the uart port is {expected_string}")
+        logger.console(f"The expected string at the uart port is {expected_string}")
 
         try:
             if expected_string is None:
@@ -211,6 +217,10 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
                 -- sends auto power through uart
         """
         try:
+            logger.info(f"The command string sent to the uart port is {command_string}")
+            logger.console(f"The command string sent to the uart port is {command_string}")
+            logger.info(f"The check string to be verified at  uart port is {check_string}")
+            logger.console(f"The check string to be verified at  uart port is {check_string}")
             if  not self.connect_flag or not self.port_init_status:
                 raise AssertionError("Connection error error,"
                                      + "check if port connect command"

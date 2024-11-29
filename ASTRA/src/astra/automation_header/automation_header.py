@@ -3,7 +3,9 @@ AutomationHeader is responsible for handling all the functions for controlling t
 """
 import json
 import os
+import traceback
 from robot.api.deco import library, keyword
+from robot.api import logger
 
 from astra.uart.uart_interface import UartInterface
 
@@ -45,6 +47,8 @@ class AutomationHeader(UartInterface):
                 -- uses the variable Automation header to pass the value for automation
                     header 
         """
+        logger.info("The automation header that has been set is  "+automation_header)
+        logger.console("The automation header that has been set is  "+automation_header)
         if automation_header is None:
             raise AssertionError("No Automation header passed")
 
@@ -70,6 +74,8 @@ class AutomationHeader(UartInterface):
         try:
             if self.automation_header is None:
                 raise AssertionError("No automation header connected")
+            logger.info("Sending the power on command to automation header.....")
+            logger.console("Sending the power on command to automation header.....")
             self.send_command_and_verify('auto power on')
 
         except Exception as e:
@@ -95,6 +101,8 @@ class AutomationHeader(UartInterface):
         try:
             if self.automation_header is None:
                 raise AssertionError("No automation header connected")
+            logger.info("Sending the power off command to automation header.....")
+            logger.console("Sending the power off command to automation header.....")
             self.send_command_and_verify('auto power off')
         except Exception as e:
             raise e
@@ -119,6 +127,8 @@ class AutomationHeader(UartInterface):
         try:
             if self.automation_header is None:
                 raise AssertionError("No automation header connected")
+            logger.info("Sending the power on reset command to automation header....")
+            logger.console("Sending the power on reset command to automation header....")
             self.send_command_and_verify('auto por')
         except Exception as e:
             raise e
@@ -140,6 +150,8 @@ class AutomationHeader(UartInterface):
         try:
             if self.automation_header is None:
                 raise AssertionError("No automation header connected")
+            logger.info("Sending the auto reset command to automation header....")
+            logger.console("Sending the auto reset command to automation header....")
             self.send_command_and_verify('auto reset')
         except Exception as e:
             raise e
@@ -157,12 +169,14 @@ class AutomationHeader(UartInterface):
 
         Usage:
             AutomationHeader.SET DUT |  j721e-evm  | MSP432
+            AutomationHeader.SET DUT |  j721e-evm
 
             -- j721e is the dut_type and MSP432 is the automation header used on the board
             -- Need to set the automation header to correct value else board cannot be controlled
                 automatically in the script.
             -- Set Automation Header using following 
                     "AutomationHeader.SET AUTOMATION HEADER  |   msp432"
+                    "AutomationHeader.SET AUTOMATION HEADER  |   am64xx-evm"
                         -> sets the automation header to msp432
         """
         try:
@@ -170,15 +184,22 @@ class AutomationHeader(UartInterface):
                 raise AssertionError("No automation header connected")
             self.board_dict = self._get_board_control_dictionary(dut_type)
             print(self.board_dict)
+            logger.console(self.board_dict)
+            logger.info(f"Board Dictionary :\t{self.board_dict['automation_header_type']['type']['msp432']}")
+            logger.console(f"Board Dictionary :\t{self.board_dict['automation_header_type']['type']['msp432']}")
+            logger.console(f"Dut type that has been passed is "+dut_type)
             for key in self.board_dict["automation_header_type"]["type"].keys(
             ):
                 if key == self.automation_header:
+                    logger.console("Before sending the auto set dut command")
                     self.send_command_and_verify(self.board_dict["automation_header_type"]
                                          ["type"][self.automation_header]
                                          ["set_dut_cmd"])
+                    logger.console("Auto set dut command has been sent")
                     break
 
         except Exception as e:
+            print(f"\n{traceback.format_exc()}\n")
             raise AssertionError(
                 "*ERROR* Error while sending Automation Header" +
                 "command(via UART) to set DUT type") from e
@@ -209,6 +230,8 @@ class AutomationHeader(UartInterface):
                         -> sets the automation header to msp432
         """
         try:
+            logger.info("The boot_mode that has been set is "+boot_mode)
+            logger.console("The boot_mode that has been set is "+boot_mode)
             if self.automation_header is None:
                 raise AssertionError("No automation header connected")
             self.send_command_and_verify(self.board_dict["automation_header_type"]
@@ -231,6 +254,7 @@ class AutomationHeader(UartInterface):
         Returns:
             dict: Dictionary containing the configuration of the DUT
         """
+        
         current_dir = os.path.dirname(os.path.abspath(__file__))
         relative_board_path = '../boards'
         boards_folder_path = os.path.join(current_dir, relative_board_path)

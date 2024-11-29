@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name =  "astra"
-version = "1.0.0"
+version = "1.1.0"
 description = "ASTRA Framework for Testing"
 
 license = {file = "LICENSE"}
@@ -14,7 +14,8 @@ keywords = ["astra", "testing", "development","CI/CD pipeline"]
 
 authors = [
     {name = "Kartik Shekhar Sahasrabudhe", email = "kartik@ti.com"},
-    {name = "Siddhart Bhat", email = "s-bhat1@ti.com"}
+    {name = "Siddhart Bhat", email = "s-bhat1@ti.com"},
+    {name = "Sadik", email = "s-sadik@ti.com"}
 ]
 
 classifiers = [

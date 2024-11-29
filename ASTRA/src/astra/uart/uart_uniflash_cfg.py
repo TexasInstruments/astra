@@ -13,7 +13,7 @@ class uartUniflashCFG(ListenerV3):
         pass
     
     @keyword('WITH_CFG')
-    def uart_uniflash_cfg(self, uniflashfile, cfgfile):
+    def uart_uniflash_cfg(self, uniflashfile, cfgfile,uart_port):
         
         """
         Usage: 
@@ -26,11 +26,11 @@ class uartUniflashCFG(ListenerV3):
         
 
         Returns:
-            _type_: _description_
+            _type_: null
         """
         
         
-        cmdline = "python "+uniflashfile+" --cfg " +cfgfile+ " -p /dev/ttyUSB0"
+        cmdline = "python "+uniflashfile+" --cfg " +cfgfile+ " -p "+uart_port
         
         #cmdline = "pwd"
         #/usr/local/lib/python3.10/dist-packages/astra/uart/uart_uniflash.py
