@@ -23,6 +23,14 @@ class Dut(UartInterface):
 
     #* --------USER KEYWORD METHODS
 
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            print("creating an object")
+            cls._instance = super(Dut,cls).__new__(cls)
+        return cls._instance
+
     @keyword('FLASH THROUGH UART')
     def flash_through_uart(self, file_path, timeout:int=10):
         #setup {_connect} and teardown {_disconnect} inherited from the parent class
@@ -119,4 +127,5 @@ class Dut(UartInterface):
             xmodem = XMODEM1k(getc=getc,putc=putc)
             status_xmodem = xmodem.send(file, quiet=True, timeout=timeout, retry=10)
         return status_xmodem
+
 
