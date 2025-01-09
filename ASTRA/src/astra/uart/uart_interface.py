@@ -136,9 +136,10 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
         self.rtscts = rtscts
         self.port_init_status = True
 
+
     @keyword('EXPECT STRING AT UART PORT')
     def expect_string_at_uart_port(
-            self, expected_string, timeout: float = 5.0):
+            self, expected_string, timeout: float = 5.0 ):
         """Check for the expected string (case-sensitive)
             
             NOTE: In case expected string is not found, it will print whatever
@@ -171,23 +172,43 @@ class UartInterface:  # pylint: disable = too-many-instance-attributes
                 raise AssertionError(
                     "Connection error, check if port connect command is given")
             status = False
-            status = self.file_descriptor_process.expect([expected_string, pexpect.TIMEOUT],
-                                                         timeout=timeout)
-            logger.info("expect string status = " + str(status))
+            status = self.file_descriptor_process.expect([expected_string, pexpect.TIMEOUT], timeout=timeout)
+            logger.info("Expect string status = " + str(status))
+
             if status == 1:
+                # Timeout occurred
                 log = self.file_descriptor_process.before
                 self.serial_conn_obj.flush()
-                logger.info(log.decode())
-                raise TimeoutError("Timeout occured")
+
+                # Attempt decoding the log
+                try:
+                    log_decoded = log.decode("utf-8")
+                except UnicodeDecodeError as e:
+                    logger.error(f"UnicodeDecodeError: {e}. Attempting to decode with 'replace'.")
+                    log_decoded = log.decode("utf-8", errors="replace")
+
+                logger.info(log_decoded)
+                raise TimeoutError("Timeout occurred")
 
             if status == 0:
+                # Successful match
                 log = self.file_descriptor_process.before + self.file_descriptor_process.after
                 self.serial_conn_obj.flush()
-                logger.info(log.decode())
-                return log.decode()
+
+                # Attempt decoding the log
+                try:
+                    log_decoded = log.decode("utf-8")
+                except UnicodeDecodeError as e:
+                    logger.info(f"UnicodeDecodeError: {e}. Attempting to decode with 'replace'.")
+                    log_decoded = log.decode("utf-8", errors="replace")
+
+                logger.info(log_decoded)
+                return log_decoded
 
         except Exception as e:
-            raise e
+            logger.error(f"An error occurred: {e}")
+            raise  
+
 
     @keyword('SEND COMMAND AND VERIFY')
     def send_command_and_verify(
