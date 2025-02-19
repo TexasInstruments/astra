@@ -185,8 +185,8 @@ class AutomationHeader(UartInterface):
             self.board_dict = self._get_board_control_dictionary(dut_type)
             print(self.board_dict)
             logger.console(self.board_dict)
-            logger.info(f"Board Dictionary :\t{self.board_dict['automation_header_type']['type']['msp432']}")
-            logger.console(f"Board Dictionary :\t{self.board_dict['automation_header_type']['type']['msp432']}")
+            #logger.info(f"Board Dictionary :\t{self.board_dict['automation_header_type']['type']['msp432']}")
+            #logger.console(f"Board Dictionary :\t{self.board_dict['automation_header_type']['type']['msp432']}")
             logger.console(f"Dut type that has been passed is "+dut_type)
             for key in self.board_dict["automation_header_type"]["type"].keys(
             ):

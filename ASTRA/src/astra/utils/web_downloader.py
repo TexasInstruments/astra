@@ -57,7 +57,8 @@ class WebDownloader(ListenerV3):
         """
         
         
-        cmdline = "cd "+path_to_download+" && wget " +web_link
+        # cmdline = "cd "+path_to_download+" && wget " +web_link
+        cmdline = "wget -P "+path_to_download+" "+web_link
 
         try:
             
@@ -100,6 +101,6 @@ if __name__ == '__main__':
         
         wget = WebDownloader()
         
-        cs = wget.download_with_wget("http://lcpd.itg.ti.com/builds/arago-scarthgap-next/prod/am64xx-evm/latest/images/fitImage","/home/a510890/Documents","fitImage.1")
+        cs = wget.download_with_wget("http://lcpd.itg.ti.com/builds/arago-scarthgap-next/prod/am64xx-evm/latest/images/fitImage","/home/a510890/Documents/sadik_sms","fitImage")
 
         print(cs)
