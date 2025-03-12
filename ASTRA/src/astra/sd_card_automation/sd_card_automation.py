@@ -72,37 +72,6 @@ class SDCard(ListenerV3):
 
 
     # # * ---------USER KEYWORD METHODS
-    @keyword('STOP DUT IN UBOOT')
-    def stop_dut_in_uboot(self):
-        """Stop the DUT in the UBOOT when an Linux image has been loaded .
-
-        Args:
-            @param none
-            
-           
-        Raises:
-            Assertion Error: Connection issue
-
-        Usage:
-            STOP DUT IN UBOOT    | nfs_command  |   20
-
-        """
-
-        try:
-            logger.info("Rebooting the DUT by sending reboot command through UART")
-            logger.console("Rebooting the DUT by sending reboot command through UART")
-            command_status = self.dut_object.send_command_and_verify("reboot" + "\n","Restarting system",100)
-            self.dut_object.expect_string_at_uart_port("Hit any key to stop autoboot",50)
-            command_status = self.dut_object.send_command_and_verify("\n","=>",100)
-            return command_status
-        
-        except Exception as e:
-
-            print(f"\n{traceback.format_exc()}\n")
-            return e
-
-
-    #Hit any key to stop autoboot:
     
     @keyword('SEND NFS COMMANDS')
     def send_nfs_comands(self, nfs_commands:list,timeout:float):
@@ -165,43 +134,6 @@ class SDCard(ListenerV3):
             print(f"\n{traceback.format_exc()}\n")
             raise e
 
-        
-
-        #send the NFS commands in UBOOT
-
-
-    @keyword('BOOT AND LOG IN INTO ROOTFS')
-    def boot_and_log_in_into_rootfs(self,dut_name:str):
-
-        """Send the flash commands to flah WIC image onto DUT SDcard  .
-
-        Args:
-            @param dut_name (str): name of the DUT that has been connected to
-            
-        Raises:
-            Assertion Error: Connection issue
-            Timeout error: timeout issue
-
-        Usage:
-            BOOT AND LOG IN INTO ROOTFS    | am64xx-evm  
-
-        """
-        try:
-            logger.info(f"The dut name to log in into as root user is {dut_name}")
-            logger.console(f"The dut name to log in into as root user is {dut_name}")
-            command_status = self.dut_object.send_command_and_verify("boot","Starting kernel",300)
-            self.dut_object.expect_string_at_uart_port(dut_name+" login",300)
-            command_status = self.dut_object.send_command_and_verify("root","root@"+dut_name,30)
-
-            return command_status
-
-            
-        except Exception as e:
-            print(f"\n{traceback.format_exc()}\n")
-            raise e
-
-
-
 
     @keyword('RUN THE FALSH COMMANDS')
     def run_the_flash_commands(self,wic_flash_command:str,expected_string:str,timeout:float):
@@ -259,42 +191,6 @@ class SDCard(ListenerV3):
             print(f"\n{traceback.format_exc()}\n")
             raise e
 
-
-    @keyword('REBOOT AND LOGIN INTO DUT')
-    def reboot_and_login_into_dut(self,dut_name:str):
-
-        """Reboot and LogIn into the DUT after flashing WIC image onto the SD card  .
-
-        Args:
-            @param dut_name (str): Name of the DUT for which we are performing SD card automation
-            @param timeout (str): timeout for each command
-           
-        Raises:
-            Exception: 
-
-        Usage:
-            REBOOT AND LOGIN INTO DUT    | am64xx_evm  
-
-        """
-
-        try:
-            logger.info(f"The dut name to log in into as root user is {dut_name}")
-            logger.console(f"The dut name to log in into as root user is  {dut_name}")
-
-            command_status = self.dut_object.send_command_and_verify("reboot","Restarting system",50)
-
-            print(dut_name+ "login")
-
-            self.dut_object.expect_string_at_uart_port(dut_name+" login",200)
-            
-
-            command_status = self.dut_object.send_command_and_verify("root","root@"+dut_name,10)
-
-            return command_status
-        
-        except Exception as e:
-            print(f"\n{traceback.format_exc()}\n")
-            raise e
 
 
 
