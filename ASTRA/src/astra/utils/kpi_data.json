@@ -1,0 +1,34 @@
+{
+    "visibility": true,
+    "upload_by": "Qmetry",
+    "project": "SMPU_LINUX_SDK",
+    "platform": "AM62L",
+    "device_type": "evm",
+    "pg_version": "pg1.1",
+    "execution_engine": "ASRTA",
+    "test_result_id": 70608,
+    "release_version": "11_01_16_13",
+    "jenkins_build_no": 1097,
+    "jenkins_job_name": "am62lxx_sdk_test",
+    "kpi_data": [
+        {
+            "visibility": true,
+            "is_missing": false,
+            "text": "Boot Test",
+            "unit": "ms",
+            "value": 2.621744685003692,
+            "value_type": "float",
+            "port": "USB0",
+            "group": "Boot",
+            "description": "KPI testing data",
+            "test_case_id": "SYSTEST-9",
+            "testcase_summary": "[NW-TEST] Network Use Cases as requirements for AM64 are updated in the attached Excel",
+            "app_name": "[NW-TEST] Network Use Cases as requirements for AM64 are updated in the attached Excel",
+            "benchmark": 1.69,
+            "component": "Non-RT",
+            "core_name": "A53",
+            "benchmark_upper_limit": 1.59,
+            "benchmark_lower_limit": 1.79
+        }
+    ]
+}
