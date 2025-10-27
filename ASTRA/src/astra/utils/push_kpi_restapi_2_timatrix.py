@@ -3,6 +3,10 @@ import requests
 import os.path
 import sys
 from typing import Dict, Any, Optional, List, Union
+import re
+import copy
+from typing import Dict, Any, Optional, List, Union, Tuple
+
 
 from robot.api.deco import library, keyword
 from robot.api.interfaces import ListenerV3
@@ -440,6 +444,218 @@ class KpiTemplateManager:
                           if entry.get("test_case_id") == test_case_id]
         logger.info(f"Retrieved {len(filtered_entries)} KPI entries for test_case_id='{test_case_id}'")
         return filtered_entries
+    
+#-----------------
+
+    @keyword("Update KPI Text")
+    def update_kpi_text(self, test_case_id: str, old_text: str, new_text: str) -> bool:
+        """
+            Update the text field of a specific KPI entry.
+        
+        Args:
+            test_case_id: The test case ID to match
+            old_text: The current text value to match
+            new_text: The new text value to set
+        
+        Returns:
+            True if the entry was updated, False otherwise
+        
+        Example:
+            | ${result}= | Update KPI Text | SYSTEST-9 | Exec Time | Execution Time |
+            | Should Be True | ${result} |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return False
+            
+        # Find the entry to update
+        entry_to_update = None
+        entry_index = -1
+        
+        for i, entry in enumerate(self.template["kpi_data"]):
+            if entry.get("test_case_id") == test_case_id and entry.get("text") == old_text:
+                entry_to_update = entry
+                entry_index = i
+                break
+        
+        if entry_to_update is None:
+            logger.warn(f"No KPI entry found with test_case_id='{test_case_id}' and text='{old_text}'")
+            return False
+        
+        # Create a copy of the entry with the new text
+        updated_entry = copy.deepcopy(entry_to_update)
+        updated_entry["text"] = new_text
+        
+        # Replace the old entry with the updated one
+        self.template["kpi_data"][entry_index] = updated_entry
+        logger.info(f"Updated text from '{old_text}' to '{new_text}' for test_case_id='{test_case_id}'")
+        
+        return True
+
+    @keyword("Update KPI Text For App")
+    def update_kpi_text_for_app(self, app_name: str, new_app_name: str, test_case_id: Optional[str] = None) -> int:
+        """
+        Update all KPI entries that contain a specific app name in their text field.
+    
+        Args:
+            app_name: The app name to search for in text fields
+            new_app_name: The new app name to replace with
+            test_case_id: Optional test case ID to limit the updates to
+        
+        Returns:
+            Number of entries updated
+        
+        Example:
+            | ${count}= | Update KPI Text For App | LoginApp | AuthenticationModule |
+            | ${count}= | Update KPI Text For App | LoginApp | AuthenticationModule | SYSTEST-10 |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return 0
+        
+        updated_count = 0
+        
+        for i, entry in enumerate(self.template["kpi_data"]):
+            # Skip if test_case_id is specified and doesn't match
+            if test_case_id is not None and entry.get("test_case_id") != test_case_id:
+                continue
+                
+            text = entry.get("text", "")
+            
+            # Check if the text contains the app name
+            if app_name in text:
+                # Replace the app name in the text
+                new_text = text.replace(app_name, new_app_name)
+                
+                # Update the entry
+                self.template["kpi_data"][i]["text"] = new_text
+                updated_count += 1
+                logger.info(f"Updated text from '{text}' to '{new_text}' for test_case_id='{entry.get('test_case_id')}'")
+        
+        if updated_count > 0:
+            logger.info(f"Updated {updated_count} entries containing '{app_name}' to '{new_app_name}'")
+        else:
+            logger.warn(f"No entries found containing '{app_name}'")
+        
+        return updated_count
+
+    @keyword("Remove KPI Entry")
+    def remove_kpi_entry(self, test_case_id: str, text: str) -> bool:
+        """
+        Remove a specific KPI entry identified by test_case_id and text.
+        
+        Args:
+            test_case_id: The test case ID to match
+            text: The text field to match
+        
+        Returns:
+            True if an entry was removed, False otherwise
+        
+        Example:
+            | ${removed}= | Remove KPI Entry | SYSTEST-9 | Exec Time |
+            | Should Be True | ${removed} |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return False
+        
+        original_length = len(self.template["kpi_data"])
+        
+        # Filter out the entry to be removed
+        self.template["kpi_data"] = [
+            entry for entry in self.template["kpi_data"]
+            if not (entry.get("test_case_id") == test_case_id and entry.get("text") == text)
+        ]
+        
+        new_length = len(self.template["kpi_data"])
+        removed = new_length < original_length
+        
+        if removed:
+            logger.info(f"Removed KPI entry: {test_case_id} - {text}")
+        else:
+            logger.warn(f"No KPI entry found with test_case_id='{test_case_id}' and text='{text}'")
+        
+        return removed
+
+    @keyword("Remove KPI Entries By Test Case")
+    def remove_kpi_entries_by_test_case(self, test_case_id: str) -> int:
+        """
+        Remove all KPI entries for a specific test case ID.
+    
+        Args:
+            test_case_id: The test case ID to match
+        
+        Returns:
+            Number of entries removed
+        
+        Example:
+            | ${count}= | Remove KPI Entries By Test Case | SYSTEST-9 |
+            | Should Be Greater Than | ${count} | 0 |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return 0
+        
+        original_length = len(self.template["kpi_data"])
+        
+        # Filter out entries with the specified test_case_id
+        self.template["kpi_data"] = [
+            entry for entry in self.template["kpi_data"]
+            if entry.get("test_case_id") != test_case_id
+        ]
+        
+        removed_count = original_length - len(self.template["kpi_data"])
+        
+        if removed_count > 0:
+            logger.info(f"Removed {removed_count} KPI entries for test_case_id='{test_case_id}'")
+        else:
+            logger.warn(f"No KPI entries found for test_case_id='{test_case_id}'")
+        
+        return removed_count
+
+    @keyword("Remove KPI Entries By App Name")
+    def remove_kpi_entries_by_app_name(self, app_name: str) -> int:
+        """
+        Remove all KPI entries that contain a specific app name in their text field.
+        
+        Args:
+            app_name: The app name to search for in text fields
+        
+        Returns:
+            Number of entries removed
+        
+        Example:
+            | ${count}= | Remove KPI Entries By App Name | LoginApp |
+            | Log | Removed ${count} entries containing LoginApp |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return 0
+        
+        original_length = len(self.template["kpi_data"])
+        removed_entries = []
+        
+        # Filter out entries with the app name in the text
+        new_kpi_data = []
+        for entry in self.template["kpi_data"]:
+            text = entry.get("text", "")
+            if app_name in text:
+                removed_entries.append((entry.get("test_case_id", "unknown"), text))
+            else:
+                new_kpi_data.append(entry)
+        
+        self.template["kpi_data"] = new_kpi_data
+        removed_count = original_length - len(self.template["kpi_data"])
+        
+        if removed_count > 0:
+            logger.info(f"Removed {removed_count} KPI entries containing '{app_name}' in text")
+            for test_id, text in removed_entries:
+                logger.debug(f"Removed entry: {test_id} - {text}")
+        else:
+            logger.warn(f"No KPI entries found containing '{app_name}' in text")
+        
+        return removed_count
+    
         
     @keyword("Push To TI Matrix")
     def push_to_ti_matrix(self, method: str = "POST") -> Dict[str, Any]:
