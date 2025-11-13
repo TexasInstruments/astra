@@ -1,0 +1,1012 @@
+import json
+import requests
+import os.path
+import sys
+from typing import Dict, Any, Optional, List, Union
+import re
+import copy
+from typing import Dict, Any, Optional, List, Union, Tuple
+
+
+from robot.api.deco import library, keyword
+from robot.api.interfaces import ListenerV3
+from robot.result.model import TestSuite
+from robot.api import logger
+
+@library(listener='SELF')
+class KpiTemplateManager:
+    """
+    A Robot Framework library for updating TI Matrix KPI JSON templates and pushing to the TI Matrix API.
+    This library loads a standard KPI template JSON file from the current directory,
+    allows updates to specific fields and KPI data entries, and provides methods to
+    save and push the data to the TI Matrix API endpoint.
+    
+    = Example Usage =
+    | Library    | KpiTemplateManager |
+    | Set Template File | kpi_template.json |
+    | Update Metadata | release_version=11_01_16_14 | jenkins_build_no=${33} |
+    | Update KPI Value | SYSTEST-9 | 2.55 |
+    | Push To TI Matrix |
+    """
+    
+    TI_MATRIX_API_ENDPOINT = "http://eptf-tii-059.dhcp.ti.com:7000/api/upload_kpi_data"
+    
+    def __init__(self):
+        """
+        Initialize the KPI Template Manager library.
+        """
+        self.template_filename = None
+        self.template_file_path = None
+        self.api_endpoint = self.TI_MATRIX_API_ENDPOINT
+        self.headers = {"Content-Type": "application/json"}
+        self.template = {}
+        logger.info(f"Initialized KpiTemplateManager")
+        logger.info(f"Default API endpoint set to: {self.api_endpoint}")
+        
+    @keyword("Set Template File")
+    def set_template_file(self, template_filename: str) -> Dict[str, Any]:
+        """
+        Set the template file to use and load it.
+        
+        Args:
+            template_filename: Filename of the JSON template in the current directory
+            
+        Returns:
+            Dictionary with information about the loaded template
+            
+        Example:
+            | ${result}= | Set Template File | kpi_template.json |
+            | Log | ${result} |
+        """
+        self.template_filename = template_filename
+        self.template_file_path = os.path.join(os.getcwd(), template_filename)
+        
+        try:
+            self.template = self._load_template_file()
+            
+            # Basic validation of the loaded template
+            result = {
+                "success": True,
+                "file": self.template_file_path,
+                "entries": 0,
+                "test_case_ids": []
+            }
+            
+            if "kpi_data" in self.template and isinstance(self.template["kpi_data"], list):
+                result["entries"] = len(self.template["kpi_data"])
+                
+                # Collect unique test case IDs
+                test_case_ids = set()
+                for entry in self.template["kpi_data"]:
+                    if "test_case_id" in entry:
+                        test_case_ids.add(entry["test_case_id"])
+                        
+                result["test_case_ids"] = sorted(test_case_ids)
+                result["unique_ids"] = len(test_case_ids)
+                
+            logger.info(f"Template file set to: {self.template_file_path}")
+            logger.info(f"Loaded {result['entries']} KPI entries with {len(result['test_case_ids'])} unique test case IDs")
+            
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error setting template file: {e}")
+            return {"success": False, "error": str(e)}
+            
+    @keyword("Set API Endpoint")
+    def set_api_endpoint(self, api_endpoint: str) -> None:
+        """
+        Set the API endpoint for pushing data.
+        
+        Args:
+            api_endpoint: URL of the REST API endpoint
+            
+        Example:
+            | Set API Endpoint | https://example.com/api/endpoint |
+        """
+        self.api_endpoint = api_endpoint
+        logger.info(f"API endpoint set to: {self.api_endpoint}")
+        
+    def _load_template_file(self) -> Dict[str, Any]:
+        """Load the KPI template from JSON file."""
+        if not self.template_file_path:
+            error_msg = "Template file path not set. Use 'Set Template File' keyword first."
+            logger.error(error_msg)
+            raise ValueError(error_msg)
+            
+        if not os.path.exists(self.template_file_path):
+            error_msg = f"Template file not found: {self.template_file_path}"
+            logger.error(error_msg)
+            raise FileNotFoundError(error_msg)
+            
+        try:
+            with open(self.template_file_path, 'r') as file:
+                template = json.load(file)
+                logger.info(f"Successfully loaded template from {self.template_file_path}")
+                return template
+        except json.JSONDecodeError as e:
+            error_msg = f"Error parsing template JSON: {e}"
+            logger.error(error_msg)
+            raise ValueError(error_msg)
+            
+    @keyword("Save Template")
+    def save_template(self, output_filename: Optional[str] = None) -> bool:
+        """
+        Save the updated template to a JSON file in the current directory.
+        
+        Args:
+            output_filename: Filename to save the template (uses original filename if None)
+        Returns:
+            True if successful, False otherwise
+            
+        Example:
+            | Save Template |                       | # Save to original file |
+            | Save Template | updated_kpi_data.json | # Save to new file |
+        """
+        if not self.template_filename and not output_filename:
+            logger.error("No template filename specified and no output filename provided")
+            return False
+            
+        save_filename = output_filename or self.template_filename
+        save_path = os.path.join(os.getcwd(), save_filename)
+        
+        try:
+            with open(save_path, 'w') as file:
+                json.dump(self.template, file, indent=4)
+                logger.info(f"Successfully saved updated template to {save_path}")
+                return True
+        except Exception as e:
+            logger.error(f"Error saving template: {e}")
+            return False
+            
+    @keyword("Update Metadata")
+    def update_metadata(self, **kwargs) -> None:
+        """
+        Update the metadata fields in the template.
+        
+        Args:
+            **kwargs: Key-value pairs for metadata fields to update
+            
+        Example:
+            | Update Metadata | release_version=11_01_16_14 | jenkins_build_no=${33} |
+        """
+        updated_fields = []
+        for key, value in kwargs.items():
+            if key in self.template:
+                self.template[key] = value
+                updated_fields.append(key)
+            else:
+                logger.warn(f"Field '{key}' is not in the template. Adding it anyway.")
+                self.template[key] = value
+                updated_fields.append(key)
+                
+        if updated_fields:
+            logger.info(f"Updated metadata fields: {', '.join(updated_fields)}")
+        else:
+            logger.warn("No metadata fields were updated")
+            
+    @keyword("Find KPI Entry")
+    def find_kpi_entry(self, test_case_id: str, text: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        """
+        Find a KPI entry by test_case_id and optionally by text.
+        
+        Args:
+            test_case_id: The test case ID to match
+            text: Optional text field to match (e.g., "Exec Time")
+        Returns:
+            The KPI entry dict if found, None otherwise. If multiple entries match and no text is provided,
+            returns the first matching entry.
+            
+        Example:
+            | ${entry}= | Find KPI Entry | SYSTEST-9 |          | # Find first entry for SYSTEST-9 |
+            | ${entry}= | Find KPI Entry | SYSTEST-9 | Exec Time | # Find specific entry |
+            | Should Not Be Equal | ${entry} | ${NONE} |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return None
+            
+        for entry in self.template["kpi_data"]:
+            if entry.get("test_case_id") == test_case_id:
+                if text is None or entry.get("text") == text:
+                    entry_text = entry.get("text", "unspecified")
+                    logger.info(f"Found KPI entry: {test_case_id}-{entry_text}")
+                    return entry
+                    
+        if text:
+            logger.info(f"No KPI entry found for: {test_case_id}-{text}")
+        else:
+            logger.info(f"No KPI entry found for test_case_id: {test_case_id}")
+        return None
+        
+    @keyword("Update KPI Metadata")
+    def update_kpi_metadata(self, test_case_id: str, text: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        """
+        Update metadata fields for specific KPI entries.
+        
+        Args:
+            test_case_id: The test case ID to match (mandatory)
+            text: Optional text field to match (if None, updates all entries with matching test_case_id)
+            **kwargs: Key-value pairs of metadata fields to update
+        Returns:
+            Dictionary with 'success' boolean and 'count' of updated entries
+            
+        Example:
+            | # Update unit and value_type for a specific KPI entry |
+            | ${result}= | Update KPI Metadata | TEST-001 | Exec Time | unit=s | value_type=double |
+            |
+            | # Update visibility for all KPI entries of a test case |
+            | ${result}= | Update KPI Metadata | TEST-001 | ${NONE} | visibility=${FALSE} |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return {"success": False, "count": 0}
+            
+        if not kwargs:
+            logger.warn("No metadata fields provided for update. No changes will be made.")
+            return {"success": False, "count": 0}
+            
+        updated_count = 0
+        updated_entries = 0
+        
+        for entry in self.template["kpi_data"]:
+            if entry.get("test_case_id") == test_case_id:
+                if text is None or entry.get("text") == text:
+                    entry_text = entry.get("text", "unspecified")
+                    entry_updated = False
+                    
+                    # Update each provided metadata field
+                    for key, value in kwargs.items():
+                        # Skip the core identifiers
+                        if key in ["test_case_id", "text"]:
+                            logger.warn(f"Cannot update '{key}' field using this method. Use dedicated methods instead.")
+                            continue
+                            
+                        # Only count as an update if the value is different
+                        old_value = entry.get(key, "not set")
+                        if old_value != value:
+                            entry[key] = value
+                            logger.info(f"Updated KPI metadata for {test_case_id}-{entry_text}: {key}={old_value} -> {value}")
+                            updated_count += 1
+                            entry_updated = True
+                        else:
+                            logger.debug(f"KPI metadata field {key} already has value {value} for {test_case_id}-{entry_text}")
+                    
+                    if entry_updated:
+                        updated_entries += 1
+        
+        logger.debug(f"Updated {updated_count} fields across {updated_entries} KPI entries")
+        
+        if updated_count > 0:
+            field_names = ", ".join(kwargs.keys())
+            logger.info(f"Updated {field_names} in {updated_entries} KPI entries for test_case_id='{test_case_id}'")
+            return {"success": True, "count": updated_entries, "fields_updated": updated_count}
+        else:
+            if text:
+                logger.warn(f"No matching KPI entry found or no fields were changed for test_case_id='{test_case_id}' and text='{text}'")
+            else:
+                logger.warn(f"No matching KPI entries found or no fields were changed for test_case_id='{test_case_id}'")
+            return {"success": False, "count": 0, "fields_updated": 0}
+            
+    @keyword("Update KPI Value")
+    def update_kpi_value(self, test_case_id: str, value: Optional[float] = None, text: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Update the value of KPI entries.
+        
+        Args:
+            test_case_id: The test case ID to match (mandatory)
+            value: The new value to set
+            text: Optional text field to match (if None, updates all entries with matching test_case_id)
+        Returns:
+            Dictionary with 'success' boolean and 'count' of updated entries
+            
+        Example:
+            | # Update a specific KPI entry's value |
+            | ${result}= | Update KPI Value | SYSTEST-9 | 2.55 | Exec Time |
+            |
+            | # Update all KPI entries for a test case with the same value |
+            | ${result}= | Update KPI Value | SYSTEST-9 | 2.55 |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return {"success": False, "count": 0}
+            
+        if value is None:
+            logger.warn("No value provided for update. No changes will be made to KPI values.")
+            return {"success": False, "count": 0}
+            
+        updated_count = 0
+        for entry in self.template["kpi_data"]:
+            if entry.get("test_case_id") == test_case_id:
+                if text is None or entry.get("text") == text:
+                    entry_text = entry.get("text", "unspecified")
+                    old_value = entry.get("value")
+                    entry["value"] = value
+                    logger.info(f"Updated KPI value for {test_case_id}-{entry_text}: {old_value} -> {value}")
+                    updated_count += 1
+                    
+        if updated_count > 0:
+            logger.info(f"Updated value to {value} in {updated_count} KPI entries for test_case_id='{test_case_id}'")
+            return {"success": True, "count": updated_count}
+        else:
+            if text:
+                logger.warn(f"No matching KPI entry found for test_case_id='{test_case_id}' and text='{text}'")
+            else:
+                logger.warn(f"No matching KPI entries found for test_case_id='{test_case_id}'")
+            return {"success": False, "count": 0}
+            
+    @keyword("Update KPI Test Case ID")
+    def update_kpi_test_case_id(self, old_test_case_id: str, new_test_case_id: str, text: Optional[str] = None) -> bool:
+        """
+        Update the test_case_id field in KPI entries.
+        
+        Args:
+            old_test_case_id: The current test case ID to match
+            new_test_case_id: The new test case ID to set
+            text: Optional text field to match (if None, updates all entries with matching test_case_id)
+        Returns:
+            True if any entries were updated, False otherwise.
+            The number of updated entries is logged in the INFO message.
+            
+        Example:
+            | # Update a specific KPI entry's test case ID |
+            | ${result}= | Update KPI Test Case ID | SYSTEST-9 | SYSTEST-10 | Exec Time |
+            |
+            | # Update all KPI entries with a specific test case ID |
+            | ${result}= | Update KPI Test Case ID | SYSTEST-9 | SYSTEST-10 |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return False
+            
+        updated_count = 0
+        for entry in self.template["kpi_data"]:
+            # If text is provided, match both test_case_id and text
+            # Otherwise, match only test_case_id
+            if entry.get("test_case_id") == old_test_case_id:
+                if text is None or entry.get("text") == text:
+                    entry_text = entry.get("text", "unspecified")
+                    logger.info(f"Updating test case ID for {old_test_case_id}-{entry_text}: {old_test_case_id} -> {new_test_case_id}")
+                    entry["test_case_id"] = new_test_case_id
+                    updated_count += 1
+                    
+        if updated_count > 0:
+            logger.info(f"Updated test case ID from {old_test_case_id} to {new_test_case_id} in {updated_count} KPI entries")
+            return True
+        else:
+            logger.warn(f"No matching KPI entries found for test_case_id='{old_test_case_id}'")
+            return False
+            
+    @keyword("Add KPI Entry")
+    def add_kpi_entry(self, kpi_entry: Union[Dict[str, Any], str]) -> None:
+        """
+        Add a new KPI entry to the template's kpi_data array.
+        
+        Args:
+            kpi_entry: Dictionary containing the KPI entry data or a JSON string
+            
+        Example:
+            | ${kpi_entry}= | Create Dictionary | visibility=${TRUE} | text=New Metric | value=${3.50} |
+            | ...           | test_case_id=SYSTEST-9 | unit=ms | value_type=float |
+            | Add KPI Entry | ${kpi_entry} |
+        """
+        # Handle JSON string input
+        if isinstance(kpi_entry, str):
+            try:
+                kpi_entry = json.loads(kpi_entry)
+            except json.JSONDecodeError as e:
+                logger.error(f"Invalid JSON string provided: {e}")
+                raise ValueError(f"Invalid JSON string provided: {e}")
+                
+        # Ensure kpi_data exists
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template. Creating it.")
+            self.template["kpi_data"] = []
+            
+        # Check if entry with same test_case_id and text already exists
+        test_case_id = kpi_entry.get("test_case_id", "unknown")
+        text = kpi_entry.get("text", "unspecified")
+        
+        # Check for duplicate entries only if text is specified
+        if text != "unspecified":
+            for entry in self.template["kpi_data"]:
+                if entry.get("test_case_id") == test_case_id and entry.get("text") == text:
+                    logger.warn(f"KPI entry with test_case_id='{test_case_id}' and text='{text}' already exists. Consider using Update KPI Value instead.")
+                    break
+                
+        # Add the entry
+        self.template["kpi_data"].append(kpi_entry)
+        logger.info(f"Added new KPI entry: {test_case_id}-{text}")
+        
+    @keyword("Get KPI Entries")
+    def get_kpi_entries(self, test_case_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """
+        Get KPI entries from the template, optionally filtered by test_case_id.
+        
+        Args:
+            test_case_id: Optional test case ID to filter by
+        Returns:
+            List of matching KPI entries
+            
+        Example:
+            | ${entries}= | Get KPI Entries |           | # Get all entries |
+            | ${entries}= | Get KPI Entries | SYSTEST-9 | # Get entries for specific test case |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return []
+            
+        if test_case_id is None:
+            logger.info(f"Retrieved all {len(self.template['kpi_data'])} KPI entries")
+            return self.template["kpi_data"]
+            
+        filtered_entries = [entry for entry in self.template["kpi_data"]
+                          if entry.get("test_case_id") == test_case_id]
+        logger.info(f"Retrieved {len(filtered_entries)} KPI entries for test_case_id='{test_case_id}'")
+        return filtered_entries
+    
+#-----------------
+
+    @keyword("Update KPI Text")
+    def update_kpi_text(self, test_case_id: str, old_text: str, new_text: str) -> bool:
+        """
+            Update the text field of a specific KPI entry.
+        
+        Args:
+            test_case_id: The test case ID to match
+            old_text: The current text value to match
+            new_text: The new text value to set
+        
+        Returns:
+            True if the entry was updated, False otherwise
+        
+        Example:
+            | ${result}= | Update KPI Text | SYSTEST-9 | Exec Time | Execution Time |
+            | Should Be True | ${result} |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return False
+            
+        # Find the entry to update
+        entry_to_update = None
+        entry_index = -1
+        
+        for i, entry in enumerate(self.template["kpi_data"]):
+            if entry.get("test_case_id") == test_case_id and entry.get("text") == old_text:
+                entry_to_update = entry
+                entry_index = i
+                break
+        
+        if entry_to_update is None:
+            logger.warn(f"No KPI entry found with test_case_id='{test_case_id}' and text='{old_text}'")
+            return False
+        
+        # Create a copy of the entry with the new text
+        updated_entry = copy.deepcopy(entry_to_update)
+        updated_entry["text"] = new_text
+        
+        # Replace the old entry with the updated one
+        self.template["kpi_data"][entry_index] = updated_entry
+        logger.info(f"Updated text from '{old_text}' to '{new_text}' for test_case_id='{test_case_id}'")
+        
+        return True
+
+    @keyword("Update KPI Text For App")
+    def update_kpi_text_for_app(self, app_name: str, new_app_name: str, test_case_id: Optional[str] = None) -> int:
+        """
+        Update all KPI entries that contain a specific app name in their text field.
+    
+        Args:
+            app_name: The app name to search for in text fields
+            new_app_name: The new app name to replace with
+            test_case_id: Optional test case ID to limit the updates to
+        
+        Returns:
+            Number of entries updated
+        
+        Example:
+            | ${count}= | Update KPI Text For App | LoginApp | AuthenticationModule |
+            | ${count}= | Update KPI Text For App | LoginApp | AuthenticationModule | SYSTEST-10 |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return 0
+        
+        updated_count = 0
+        
+        for i, entry in enumerate(self.template["kpi_data"]):
+            # Skip if test_case_id is specified and doesn't match
+            if test_case_id is not None and entry.get("test_case_id") != test_case_id:
+                continue
+                
+            text = entry.get("text", "")
+            
+            # Check if the text contains the app name
+            if app_name in text:
+                # Replace the app name in the text
+                new_text = text.replace(app_name, new_app_name)
+                
+                # Update the entry
+                self.template["kpi_data"][i]["text"] = new_text
+                updated_count += 1
+                logger.info(f"Updated text from '{text}' to '{new_text}' for test_case_id='{entry.get('test_case_id')}'")
+        
+        if updated_count > 0:
+            logger.info(f"Updated {updated_count} entries containing '{app_name}' to '{new_app_name}'")
+        else:
+            logger.warn(f"No entries found containing '{app_name}'")
+        
+        return updated_count
+
+    @keyword("Remove KPI Entry")
+    def remove_kpi_entry(self, test_case_id: str, text: str) -> bool:
+        """
+        Remove a specific KPI entry identified by test_case_id and text.
+        
+        Args:
+            test_case_id: The test case ID to match
+            text: The text field to match
+        
+        Returns:
+            True if an entry was removed, False otherwise
+        
+        Example:
+            | ${removed}= | Remove KPI Entry | SYSTEST-9 | Exec Time |
+            | Should Be True | ${removed} |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return False
+        
+        original_length = len(self.template["kpi_data"])
+        
+        # Filter out the entry to be removed
+        self.template["kpi_data"] = [
+            entry for entry in self.template["kpi_data"]
+            if not (entry.get("test_case_id") == test_case_id and entry.get("text") == text)
+        ]
+        
+        new_length = len(self.template["kpi_data"])
+        removed = new_length < original_length
+        
+        if removed:
+            logger.info(f"Removed KPI entry: {test_case_id} - {text}")
+        else:
+            logger.warn(f"No KPI entry found with test_case_id='{test_case_id}' and text='{text}'")
+        
+        return removed
+
+    @keyword("Remove KPI Entries By Test Case")
+    def remove_kpi_entries_by_test_case(self, test_case_id: str) -> int:
+        """
+        Remove all KPI entries for a specific test case ID.
+    
+        Args:
+            test_case_id: The test case ID to match
+        
+        Returns:
+            Number of entries removed
+        
+        Example:
+            | ${count}= | Remove KPI Entries By Test Case | SYSTEST-9 |
+            | Should Be Greater Than | ${count} | 0 |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return 0
+        
+        original_length = len(self.template["kpi_data"])
+        
+        # Filter out entries with the specified test_case_id
+        self.template["kpi_data"] = [
+            entry for entry in self.template["kpi_data"]
+            if entry.get("test_case_id") != test_case_id
+        ]
+        
+        removed_count = original_length - len(self.template["kpi_data"])
+        
+        if removed_count > 0:
+            logger.info(f"Removed {removed_count} KPI entries for test_case_id='{test_case_id}'")
+        else:
+            logger.warn(f"No KPI entries found for test_case_id='{test_case_id}'")
+        
+        return removed_count
+
+    @keyword("Remove KPI Entries By App Name")
+    def remove_kpi_entries_by_app_name(self, app_name: str) -> int:
+        """
+        Remove all KPI entries that contain a specific app name in their text field.
+        
+        Args:
+            app_name: The app name to search for in text fields
+        
+        Returns:
+            Number of entries removed
+        
+        Example:
+            | ${count}= | Remove KPI Entries By App Name | LoginApp |
+            | Log | Removed ${count} entries containing LoginApp |
+        """
+        if "kpi_data" not in self.template:
+            logger.warn("No kpi_data array found in the template")
+            return 0
+        
+        original_length = len(self.template["kpi_data"])
+        removed_entries = []
+        
+        # Filter out entries with the app name in the text
+        new_kpi_data = []
+        for entry in self.template["kpi_data"]:
+            text = entry.get("text", "")
+            if app_name in text:
+                removed_entries.append((entry.get("test_case_id", "unknown"), text))
+            else:
+                new_kpi_data.append(entry)
+        
+        self.template["kpi_data"] = new_kpi_data
+        removed_count = original_length - len(self.template["kpi_data"])
+        
+        if removed_count > 0:
+            logger.info(f"Removed {removed_count} KPI entries containing '{app_name}' in text")
+            for test_id, text in removed_entries:
+                logger.debug(f"Removed entry: {test_id} - {text}")
+        else:
+            logger.warn(f"No KPI entries found containing '{app_name}' in text")
+        
+        return removed_count
+    
+        
+    @keyword("Push To TI Matrix")
+    def push_to_ti_matrix(self, method: str = "POST") -> Dict[str, Any]:
+        """
+        Push the updated template to the TI Matrix API endpoint.
+        
+        Args:
+            method: HTTP method to use (POST, PUT, etc.)
+        Returns:
+            Dictionary with API response details
+            
+        Example:
+            | ${response}= | Push To TI Matrix |      | # Use default POST method |
+            | ${response}= | Push To TI Matrix | PUT  | # Use PUT method |
+        """
+        logger.info(f"Pushing template data to TI Matrix API: {self.api_endpoint} using {method} method")
+        try:
+            # Choose the appropriate request method
+            if method.upper() == "POST":
+                response = requests.post(
+                    self.api_endpoint,
+                    headers=self.headers,
+                    data=json.dumps(self.template)
+                )
+            elif method.upper() == "PUT":
+                response = requests.put(
+                    self.api_endpoint,
+                    headers=self.headers,
+                    data=json.dumps(self.template)
+                )
+            elif method.upper() == "PATCH":
+                response = requests.patch(
+                    self.api_endpoint,
+                    headers=self.headers,
+                    data=json.dumps(self.template)
+                )
+            else:
+                error_msg = f"Unsupported HTTP method: {method}"
+                logger.error(error_msg)
+                return {"success": False, "error": error_msg}
+                
+            logger.debug(f"API request headers: {self.headers}")
+            logger.debug(f"API request payload size: {len(json.dumps(self.template))} bytes")
+            response.raise_for_status()
+            
+            result = {
+                "status_code": response.status_code,
+                "response": response.json() if response.text else None,
+                "success": True
+            }
+            logger.info(f"TI Matrix API request successful with status code: {response.status_code}")
+            logger.debug(f"API response: {json.dumps(result['response'], indent=2) if result['response'] else 'No content'}")
+            return result
+            
+        except requests.exceptions.HTTPError as e:
+            error_message = str(e)
+            status_code = e.response.status_code if hasattr(e, 'response') else None
+            
+            # Special handling for 405 Method Not Allowed
+            if status_code == 405:
+                logger.error(f"HTTP 405 Method Not Allowed error. The '{method}' method is not supported by this endpoint.")
+                logger.info("Try using a different HTTP method like PUT or PATCH instead.")
+                # Get allowed methods if available
+                allowed_methods = e.response.headers.get('Allow')
+                if allowed_methods:
+                    logger.info(f"Server indicates these methods are allowed: {allowed_methods}")
+            else:
+                logger.error(f"TI Matrix API request failed: {error_message}")
+                
+            if hasattr(e, 'response') and hasattr(e.response, 'text'):
+                logger.debug(f"Error response content: {e.response.text}")
+                
+            return {
+                "status_code": status_code,
+                "error": error_message,
+                "success": False,
+                "response": e.response.json() if hasattr(e, 'response') and e.response.text else None
+            }
+            
+        except requests.exceptions.RequestException as e:
+            error_message = str(e)
+            status_code = getattr(e.response, 'status_code', None) if hasattr(e, 'response') else None
+            logger.error(f"TI Matrix API request failed: {error_message}")
+            
+            if status_code:
+                logger.error(f"Status code: {status_code}")
+                
+            if hasattr(e, 'response') and hasattr(e.response, 'text'):
+                logger.debug(f"Error response content: {e.response.text}")
+                
+            return {
+                "status_code": status_code,
+                "error": error_message,
+                "success": False
+            }
+            
+    @keyword("Update And Push KPI Value")
+    def update_and_push_kpi_value(self, test_case_id: str, value: float, text: Optional[str] = None, method: str = "POST") -> Dict[str, Any]:
+        """
+        Update a KPI value in the template and push to the TI Matrix API in one operation.
+        
+        Args:
+            test_case_id: The test case ID to match
+            value: The new value to set
+            text: Optional text field to match
+            method: HTTP method to use (POST, PUT, etc.)
+        Returns:
+            Dictionary with API response details
+            
+        Example:
+            | ${response}= | Update And Push KPI Value | SYSTEST-9 | 2.55 |          |      |
+            | ${response}= | Update And Push KPI Value | SYSTEST-9 | 2.55 | Exec Time | PUT |
+        """
+        updated = self.update_kpi_value(test_case_id, value, text)
+        if not updated["success"]:
+            if text:
+                error_msg = f"KPI entry not found: {test_case_id}-{text}"
+            else:
+                error_msg = f"KPI entry not found for test_case_id: {test_case_id}"
+            logger.error(error_msg)
+            return {"success": False, "error": error_msg}
+            
+        return self.push_to_ti_matrix(method)
+        
+    @keyword("Get Template")
+    def get_template(self) -> Dict[str, Any]:
+        """
+        Get the current template data.
+        
+        Returns:
+            The complete template as a dictionary
+            
+        Example:
+            | ${template}= | Get Template |
+            | Log | ${template} |
+        """
+        logger.info("Retrieved complete template data")
+        return self.template
+        
+    @keyword("Set API Headers")
+    def set_api_headers(self, headers: Union[Dict[str, str], str]) -> None:
+        """
+        Set custom HTTP headers for API requests.
+        
+        Args:
+            headers: Dictionary or JSON string of header key-value pairs
+            
+        Example:
+            | &{headers}= | Create Dictionary | Content-Type=application/json | Authorization=Bearer token123 |
+            | Set API Headers | ${headers} |
+        """
+        if isinstance(headers, str):
+            try:
+                headers = json.loads(headers)
+            except json.JSONDecodeError as e:
+                logger.error(f"Invalid JSON string provided for headers: {e}")
+                raise ValueError(f"Invalid JSON string provided for headers: {e}")
+                
+        self.headers = headers
+        logger.info(f"Updated API headers: {', '.join(headers.keys())}")
+        
+    @keyword("Validate Template")
+    def validate_template(self) -> Dict[str, Any]:
+        """
+        Validate the KPI template structure.
+        
+        Returns:
+            Dictionary with validation results
+            
+        Example:
+            | ${validation}= | Validate Template |
+            | Should Be True | ${validation}[valid] |
+        """
+        result = {"valid": True, "issues": []}
+        
+        # Check required top-level fields
+        required_fields = ["visibility", "upload_by", "project", "platform", "device_type",
+                         "pg_version", "execution_engine", "test_result_id", "release_version",
+                         "jenkins_build_no", "jenkins_job_name", "kpi_data"]
+                         
+        for field in required_fields:
+            if field not in self.template:
+                result["valid"] = False
+                result["issues"].append(f"Missing required field: {field}")
+                
+        # Check if kpi_data is an array
+        if "kpi_data" in self.template and not isinstance(self.template["kpi_data"], list):
+            result["valid"] = False
+            result["issues"].append("kpi_data must be an array")
+            
+        # Check KPI entries if kpi_data exists and is an array
+        if "kpi_data" in self.template and isinstance(self.template["kpi_data"], list):
+            for i, entry in enumerate(self.template["kpi_data"]):
+                # Check required fields for each KPI entry
+                kpi_required_fields = ["visibility", "value", "test_case_id"]  # 'text' is now optional
+                for field in kpi_required_fields:
+                    if field not in entry:
+                        result["valid"] = False
+                        result["issues"].append(f"KPI entry {i} is missing required field: {field}")
+                        
+        if result["valid"]:
+            logger.info("Template validation successful")
+        else:
+            logger.warn(f"Template validation failed with {len(result['issues'])} issues")
+            for issue in result["issues"]:
+                logger.warn(f"  - {issue}")
+                
+        return result
+        
+    @keyword("Set Template Data")
+    def set_template_data(self, template_data: Union[Dict[str, Any], str]) -> None:
+        """
+        Set the template data directly.
+        
+        Args:
+            template_data: Dictionary or JSON string containing the template data
+            
+        Example:
+            | ${template_data}= | Create Dictionary | visibility=${TRUE} | project=MyProject | ... |
+            | Set Template Data | ${template_data} |
+        """
+        if isinstance(template_data, str):
+            try:
+                template_data = json.loads(template_data)
+            except json.JSONDecodeError as e:
+                logger.error(f"Invalid JSON string provided for template data: {e}")
+                raise ValueError(f"Invalid JSON string provided for template data: {e}")
+                
+        self.template = template_data
+        logger.info("Template data set directly")
+
+
+    @keyword("Inspect Template")
+    def inspect_template(self) -> None:
+        """
+        Inspect the current template structure and print key information to the log.
+        
+        Example:
+            | Inspect Template |
+        """
+        if not self.template:
+            logger.warn("Template is empty. Use 'Set Template File' or 'Set Template Data' first.")
+            return
+            
+        # Print top-level keys
+        logger.info(f"Template top-level keys: {', '.join(sorted(self.template.keys()))}")
+        
+        # Check if kpi_data exists
+        if "kpi_data" not in self.template:
+            logger.warn("No 'kpi_data' array found in the template.")
+            return
+            
+        # Print kpi_data stats
+        kpi_data = self.template["kpi_data"]
+        if not isinstance(kpi_data, list):
+            logger.warn(f"'kpi_data' is not an array. Type: {type(kpi_data)}")
+            return
+            
+        logger.info(f"KPI data entries: {len(kpi_data)}")
+        
+        # Collect unique test case IDs
+        test_case_ids = set()
+        for entry in kpi_data:
+            if "test_case_id" in entry:
+                test_case_ids.add(entry["test_case_id"])
+                
+        logger.info(f"Unique test case IDs: {len(test_case_ids)}")
+        if test_case_ids:
+            logger.info(f"Test case IDs: {', '.join(sorted(test_case_ids))}")
+            
+        # Print sample entry if available
+        if kpi_data:
+            logger.info("Sample KPI entry:")
+            for key, value in kpi_data[0].items():
+                logger.info(f"  {key}: {value}")                
+
+
+    @keyword("Find Test Case IDs")
+    def find_test_case_ids(self, pattern: Optional[str] = None) -> List[str]:
+        """
+        Find all test case IDs in the template, optionally filtered by a pattern.
+        
+        Args:
+            pattern: Optional string pattern to match (case insensitive)
+            
+        Returns:
+            List of matching test case IDs
+            
+        Example:
+            | ${ids}= | Find Test Case IDs |        | # Get all test case IDs |
+            | ${ids}= | Find Test Case IDs | TEST   | # Find IDs containing "TEST" |
+        """
+        if "kpi_data" not in self.template or not isinstance(self.template["kpi_data"], list):
+            logger.warn("No valid kpi_data array found in the template")
+            return []
+            
+        test_case_ids = set()
+        for entry in self.template["kpi_data"]:
+            if "test_case_id" in entry:
+                test_case_ids.add(entry["test_case_id"])
+                
+        # Filter by pattern if provided
+        if pattern:
+            pattern = pattern.lower()
+            filtered_ids = [id for id in test_case_ids if pattern in id.lower()]
+            logger.info(f"Found {len(filtered_ids)} test case IDs matching pattern '{pattern}'")
+            return sorted(filtered_ids)
+        else:
+            logger.info(f"Found {len(test_case_ids)} test case IDs")
+            return sorted(test_case_ids)
+            
+    @keyword("Print KPI Entries")
+    def print_kpi_entries(self, test_case_id: Optional[str] = None, detailed: bool = False) -> None:
+        """
+        Print KPI entries to the log for debugging purposes.
+        
+        Args:
+            test_case_id: Optional test case ID to filter by
+            detailed: If True, prints all fields of each entry
+        
+        Example:
+            | Print KPI Entries |           | # Print basic info for all entries |
+            | Print KPI Entries | TEST-001  | # Print basic info for specific test case |
+            | Print KPI Entries | TEST-001  | ${TRUE} | # Print detailed info for specific test case |
+        """
+        entries = self.get_kpi_entries(test_case_id)
+        
+        if not entries:
+            if test_case_id:
+                logger.info(f"No KPI entries found for test_case_id='{test_case_id}'")
+            else:
+                logger.info("No KPI entries found in the template")
+            return
+            
+        if test_case_id:
+            logger.info(f"KPI entries for test_case_id='{test_case_id}':")
+        else:
+            logger.info(f"All KPI entries ({len(entries)}):")
+            
+        for i, entry in enumerate(entries):
+            test_id = entry.get("test_case_id", "unknown")
+            text = entry.get("text", "unspecified")
+            value = entry.get("value", "unknown")
+            
+            if detailed:
+                logger.info(f"Entry {i+1}: {test_id}-{text} = {value}")
+                for key, val in sorted(entry.items()):
+                    if key not in ["test_case_id", "text", "value"]:
+                        logger.info(f"  {key}: {val}")
+            else:
+                unit = entry.get("unit", "")
+                visibility = "visible" if entry.get("visibility", False) else "hidden"
+                logger.info(f"Entry {i+1}: {test_id}-{text} = {value} {unit} ({visibility})")
+                
