@@ -13,6 +13,7 @@ readme = "README.md"
 keywords = ["astra", "testing", "development","CI/CD pipeline"]
 
 authors = [
+    {name = "Prudhvi Veeramachaneni", email = "prudhvi@ti.com"},
     {name = "Kartik Shekhar Sahasrabudhe", email = "kartik@ti.com"},
     {name = "Siddhart Bhat", email = "s-bhat1@ti.com"},
     {name = "Sadik", email = "s-sadik@ti.com"}
@@ -28,13 +29,12 @@ classifiers = [
 requires-python = ">=3.10"
 
 dependencies = [
-    'wxPython @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/wxPython-4.2.1-cp310-cp310-linux_x86_64.whl ;sys_platform=="linux"',
-    'robotframework @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/robotframework-7.1.dev1-py3-none-any.whl',
-    'robotframework-ride @ http://bdtifarmgrid.india.englab.ti.com/golden_binaries/astra_packages/robotframework_ride-2.1.dev53-py3-none-any.whl',
-    'wxPython',
-    'xmodem >=0.4.7',
-    'requests >=2.32.3',
-    'python-dotenv >= 1.0.1',
+    'wxPython>=4.2.1,<=4.2.4',
+    'robotframework>=7.2.2,<=7.3.2',
+    'robotframework-ride>=2.1.5,<=2.2',
+    'xmodem>=0.4.7',
+    'requests>=2.32.3',
+    'python-dotenv>=1.0.1',
     'pyserial >=3.5',
     'jira >=3.8.0',
     'pexpect >=4.9.0',
