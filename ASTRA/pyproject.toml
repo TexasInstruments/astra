@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name =  "astra"
-version = "1.3.0"
+version = "2.0.0"
 description = "ASTRA Framework for Testing"
 
 license = {file = "LICENSE"}
@@ -17,7 +17,7 @@ authors = [
     {name = "Kartik Shekhar Sahasrabudhe", email = "kartik@ti.com"},
     {name = "Siddhart Bhat", email = "s-bhat1@ti.com"},
     {name = "Sadik", email = "s-sadik@ti.com"},
-    {name = "Veeramachineni Prudhvi", email = "prudhvi@ti.com"}
+    {name = "Jeevan Kumar Sahu", email = "j-sahu@ti.com"}
 ]
 
 classifiers = [
@@ -31,10 +31,12 @@ requires-python = ">=3.10"
 
 dependencies = [
     'wxPython>=4.2.1,<=4.2.4',
-    'robotframework>=7.2.2,<=7.3.2',
-    'robotframework-ride>=2.1.5,<=2.2',
+    'robotframework==7.3.2',
+    'robotframework-ride==2.2',
+    'numpy>=2.3.5',
+    'opencv_python>=4.12.0.88',
     'xmodem>=0.4.7',
-    'requests>=2.32.3',
+    'requests>=2.32.5',
     'python-dotenv>=1.0.1',
     'pyserial >=3.5',
     'jira >=3.8.0',
