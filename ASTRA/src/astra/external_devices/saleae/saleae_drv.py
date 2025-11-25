@@ -43,12 +43,9 @@ from robot.api import logger
 
 @dataclass
 class DevConfig:
-    
     pass
 @dataclass
 class CapConfig:
-
-
     pass
 
 @library(listener='SELF')

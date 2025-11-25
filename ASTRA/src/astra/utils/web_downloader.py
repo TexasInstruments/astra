@@ -101,6 +101,6 @@ if __name__ == '__main__':
         
         wget = WebDownloader()
         
-        cs = wget.download_with_wget("http://lcpd.itg.ti.com/builds/arago-scarthgap-next/prod/am64xx-evm/latest/images/fitImage","/home/a510890/Documents/sadik_sms","fitImage")
+        cs = wget.download_with_wget("http://lcpd.itg.ti.com/builds/arago-scarthgap-next/prod/am64xx-evm/latest/images/fitImage","/tmp","fitImage")
 
         print(cs)
