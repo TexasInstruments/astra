@@ -6,12 +6,12 @@
         {
             "Tiva":
             {
-                "set_dut_cmd": "auto set dut am62xx-lp-sk",
+                "set_dut_cmd": "auto set dut am62lxx-evm",
                 "boot_modes":
                 {
                     "mmc" : "auto sysboot 0243",
                     "uart" : "auto sysboot 003B",
-                    "emmc" : "auto sysboot 004B",
+                    "emmc" : "auto sysboot 00CB",
                     "ospi" : "auto sysboot 0273",
                     "qspi" : "auto sysboot 0273",
                     "usbmsc" : "auto sysboot 0153",

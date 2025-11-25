@@ -1,0 +1,24 @@
+
+{
+    "automation_header_type":
+    {
+        "type": 
+        {
+            "Tiva":
+            {
+                "set_dut_cmd": "auto set dut am62xxsip-sk",
+                "boot_modes":
+                {
+                    "mmc" : "auto sysboot 0243",
+                    "uart" : "auto sysboot 003B",
+                    "emmc" : "auto sysboot 00CB",
+                    "ospi" : "auto sysboot 0273",
+                    "qspi" : "auto sysboot 0273",
+                    "usbmsc" : "auto sysboot 0153",
+                    "spldfu0" : "auto sysboot 0053"
+                }
+                
+            }
+        }
+    }
+}
