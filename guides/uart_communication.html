@@ -1,0 +1,576 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UART Communication &mdash; ASTRA - Automated System Test Robot Application</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=acc74ff5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Network Testing" href="network_testing.html" />
+    <link rel="prev" title="Creating Tests" href="creating_tests.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ASTRA
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/quickstart.html">Quick Start</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guides</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="creating_tests.html">Creating Tests</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">UART Communication</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#basic-usage">Basic Usage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#connecting-to-a-device">Connecting to a Device</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#port-configuration">Port Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#common-configurations">Common Configurations</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sending-commands">Sending Commands</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#send-command-and-verify">Send Command and Verify</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#expect-string">Expect String</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#log-uart-data">Log UART Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#multiple-uart-ports">Multiple UART Ports</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#connect-to-multiple-devices">Connect to Multiple Devices</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#using-aliases">Using Aliases</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#file-transfer">File Transfer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#download-file-via-xmodem">Download File via XModem</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#upload-and-flash">Upload and Flash</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#flash-binary">Flash Binary</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#flash-binaries-through-uart">Flash Binaries Through UART</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#linux-commands">Linux Commands</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#send-linux-commands">Send Linux Commands</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#uart-port-settings">UART Port Settings</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#manual-port-configuration">Manual Port Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#flow-control">Flow Control</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#connection-issues">Connection Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#baud-rate-issues">Baud Rate Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#response-timeout">Response Timeout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#no-response">No Response</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#setup-and-teardown">Setup and Teardown</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#automatic-cleanup">Automatic Cleanup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#device-communication-pattern">Device Communication Pattern</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#recommended-pattern">Recommended Pattern</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#best-practices">Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="network_testing.html">Network Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hardware_control.html">Hardware Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reporting.html">Reporting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/uart.html">UART</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/network.html">Network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/automation_header.html">Automation Header</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ASTRA</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">UART Communication</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/uart_communication.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="uart-communication">
+<h1>UART Communication<a class="headerlink" href="#uart-communication" title="Link to this heading"></a></h1>
+<p>ASTRA provides comprehensive UART support for embedded system testing on Linux, macOS, and Windows.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>The UART library enables:</p>
+<ul class="simple">
+<li><p>Connect to multiple serial ports simultaneously</p></li>
+<li><p>Configurable baud rates, data bits, parity, stop bits</p></li>
+<li><p>Send commands and verify responses</p></li>
+<li><p>Flash binaries through UART</p></li>
+<li><p>File transfer via XModem</p></li>
+<li><p>Support for Windows COM ports</p></li>
+</ul>
+</section>
+<section id="basic-usage">
+<h2>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading"></a></h2>
+<section id="connecting-to-a-device">
+<h3>Connecting to a Device<a class="headerlink" href="#connecting-to-a-device" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.uart.dut.Dut
+
+*** Test Cases ***
+Connect To Device
+    Connect To Uart Port    /dev/ttyUSB0
+    Log    Connected to device
+    Disconnect From Uart Port    /dev/ttyUSB0
+</pre></div>
+</div>
+</section>
+<section id="port-configuration">
+<h3>Port Configuration<a class="headerlink" href="#port-configuration" title="Link to this heading"></a></h3>
+<p>Connect with custom baud rate and settings:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Connect To Uart Port    /dev/ttyUSB0    baudrate=115200
+Connect To Uart Port    /dev/ttyUSB0    baudrate=9600    bytesize=8    parity=N    stopbits=1
+</pre></div>
+</div>
+<section id="common-configurations">
+<h4>Common Configurations<a class="headerlink" href="#common-configurations" title="Link to this heading"></a></h4>
+<dl class="simple">
+<dt>Standard (Linux/macOS):</dt><dd><ul class="simple">
+<li><p>Port: <code class="docutils literal notranslate"><span class="pre">/dev/ttyUSB0</span></code>, <code class="docutils literal notranslate"><span class="pre">/dev/ttyUSB1</span></code>, etc.</p></li>
+<li><p>Baudrate: 115200 (default)</p></li>
+<li><p>Bytesize: 8</p></li>
+<li><p>Parity: N (None)</p></li>
+<li><p>Stopbits: 1</p></li>
+</ul>
+</dd>
+<dt>Windows:</dt><dd><ul class="simple">
+<li><p>Port: <code class="docutils literal notranslate"><span class="pre">COM1</span></code>, <code class="docutils literal notranslate"><span class="pre">COM2</span></code>, <code class="docutils literal notranslate"><span class="pre">COM3</span></code>, etc.</p></li>
+<li><p>Find available ports: <code class="docutils literal notranslate"><span class="pre">MODE</span></code></p></li>
+</ul>
+</dd>
+</dl>
+</section>
+</section>
+</section>
+<section id="sending-commands">
+<h2>Sending Commands<a class="headerlink" href="#sending-commands" title="Link to this heading"></a></h2>
+<section id="send-command-and-verify">
+<h3>Send Command and Verify<a class="headerlink" href="#send-command-and-verify" title="Link to this heading"></a></h3>
+<p>Send a command and verify the response:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Send Command And Verify    help    Available commands
+Send Command And Verify    version    v1.0.0    timeout=10s
+</pre></div>
+</div>
+<dl class="simple">
+<dt>Arguments:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">command</span></code> - Command to send</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">check_string</span></code> - Expected output (optional)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> - Wait time in seconds (optional)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exact_match</span></code> - Use exact matching instead of regex (optional)</p></li>
+</ul>
+</dd>
+</dl>
+<section id="examples">
+<h4>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h4>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Send Help Command
+    Connect To Uart Port    /dev/ttyUSB0
+    Send Command And Verify    help    Available commands
+    Disconnect From Uart Port    /dev/ttyUSB0
+
+Send Without Verification
+    Send Command And Verify    test command
+    Log    Command sent, no response check
+
+Exact String Matching
+    Send Command And Verify    echo hello    hello    exact_match=True
+</pre></div>
+</div>
+</section>
+</section>
+<section id="expect-string">
+<h3>Expect String<a class="headerlink" href="#expect-string" title="Link to this heading"></a></h3>
+<p>Wait for and verify specific output:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Expect String At Uart Port    Boot complete    timeout=30s
+Expect String At Uart Port    Welcome    exact_match=True
+</pre></div>
+</div>
+</section>
+</section>
+<section id="log-uart-data">
+<h2>Log UART Data<a class="headerlink" href="#log-uart-data" title="Link to this heading"></a></h2>
+<p>View serial port communication:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Log Uart Port    port=/dev/ttyUSB0
+</pre></div>
+</div>
+<p>This logs the entire communication history on the port.</p>
+</section>
+<section id="multiple-uart-ports">
+<h2>Multiple UART Ports<a class="headerlink" href="#multiple-uart-ports" title="Link to this heading"></a></h2>
+<section id="connect-to-multiple-devices">
+<h3>Connect to Multiple Devices<a class="headerlink" href="#connect-to-multiple-devices" title="Link to this heading"></a></h3>
+<p>Each connection is independent:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.uart.dut.Dut
+
+*** Test Cases ***
+Test Multiple Devices
+    Connect To Uart Port    /dev/ttyUSB0    baudrate=115200
+    Connect To Uart Port    /dev/ttyUSB1    baudrate=9600
+    Send Command And Verify    /dev/ttyUSB0    version    v1.0
+    Send Command And Verify    /dev/ttyUSB1    info    Device info
+    Disconnect From Uart Port    /dev/ttyUSB0
+    Disconnect From Uart Port    /dev/ttyUSB1
+</pre></div>
+</div>
+<section id="using-aliases">
+<h4>Using Aliases<a class="headerlink" href="#using-aliases" title="Link to this heading"></a></h4>
+<p>For cleaner code, use Robot Framework aliases:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.uart.dut.Dut    AS    Device1
+Library    astra.uart.dut.Dut    AS    Device2
+
+*** Test Cases ***
+Test With Aliases
+    Device1.Connect To Uart Port    /dev/ttyUSB0
+    Device2.Connect To Uart Port    /dev/ttyUSB1
+    Device1.Send Command And Verify    test    success
+    Device2.Send Command And Verify    info    ready
+    Device1.Disconnect From Uart Port    /dev/ttyUSB0
+    Device2.Disconnect From Uart Port    /dev/ttyUSB1
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="file-transfer">
+<h2>File Transfer<a class="headerlink" href="#file-transfer" title="Link to this heading"></a></h2>
+<section id="download-file-via-xmodem">
+<h3>Download File via XModem<a class="headerlink" href="#download-file-via-xmodem" title="Link to this heading"></a></h3>
+<p>Transfer files from DUT to test machine:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Send File Through Uart    /dev/ttyUSB0    /path/to/receive/file.bin
+</pre></div>
+</div>
+<section id="upload-and-flash">
+<h4>Upload and Flash<a class="headerlink" href="#upload-and-flash" title="Link to this heading"></a></h4>
+<p>Download and get file checksum:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Get File Checksum    /dev/ttyUSB0    /path/to/file    timeout=60s
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="flash-binary">
+<h2>Flash Binary<a class="headerlink" href="#flash-binary" title="Link to this heading"></a></h2>
+<section id="flash-binaries-through-uart">
+<h3>Flash Binaries Through UART<a class="headerlink" href="#flash-binaries-through-uart" title="Link to this heading"></a></h3>
+<p>Flash firmware via UART connection:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Flash Through Uart    /dev/ttyUSB0    /path/to/firmware.bin
+</pre></div>
+</div>
+<dl class="simple">
+<dt>Arguments:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">port</span></code> - Serial port</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">binary_path</span></code> - Path to binary file</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> - Flash timeout in seconds (default: 300)</p></li>
+</ul>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Flash And Boot Device
+    Connect To Uart Port    /dev/ttyUSB0
+    Flash Through Uart    /dev/ttyUSB0    firmware.bin    timeout=600
+    Sleep    2s
+    Send Command And Verify    version    v2.0
+    Disconnect From Uart Port    /dev/ttyUSB0
+</pre></div>
+</div>
+</section>
+</section>
+<section id="linux-commands">
+<h2>Linux Commands<a class="headerlink" href="#linux-commands" title="Link to this heading"></a></h2>
+<section id="send-linux-commands">
+<h3>Send Linux Commands<a class="headerlink" href="#send-linux-commands" title="Link to this heading"></a></h3>
+<p>Execute commands on Linux console:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Send Linux Command And Verify    /dev/ttyUSB0    uname -a    Linux
+</pre></div>
+</div>
+<dl class="simple">
+<dt>Arguments:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">port</span></code> - Serial port</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">command</span></code> - Linux command to execute</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">check_string</span></code> - Expected output</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> - Command timeout</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exact_match</span></code> - Use exact matching</p></li>
+</ul>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Test Linux Commands
+    Connect To Uart Port    /dev/ttyUSB0    baudrate=115200
+    Send Linux Command And Verify    /dev/ttyUSB0    ls /home    home
+    Send Linux Command And Verify    /dev/ttyUSB0    df -h    Filesystem
+    Disconnect From Uart Port    /dev/ttyUSB0
+</pre></div>
+</div>
+</section>
+</section>
+<section id="uart-port-settings">
+<h2>UART Port Settings<a class="headerlink" href="#uart-port-settings" title="Link to this heading"></a></h2>
+<section id="manual-port-configuration">
+<h3>Manual Port Configuration<a class="headerlink" href="#manual-port-configuration" title="Link to this heading"></a></h3>
+<p>Set port settings explicitly:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Set Uart Port    /dev/ttyUSB0    115200    8    N    1
+Set Uart Port    /dev/ttyUSB0    baudrate=9600    xonxoff=False    rtscts=True
+</pre></div>
+</div>
+<section id="flow-control">
+<h4>Flow Control<a class="headerlink" href="#flow-control" title="Link to this heading"></a></h4>
+<p>XON/XOFF (Software):</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Connect To Uart Port    /dev/ttyUSB0    xonxoff=True
+</pre></div>
+</div>
+<p>RTS/CTS (Hardware):</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Connect To Uart Port    /dev/ttyUSB0    rtscts=True
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<section id="connection-issues">
+<h3>Connection Issues<a class="headerlink" href="#connection-issues" title="Link to this heading"></a></h3>
+<p><strong>Port Not Found</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># List available ports on Linux/macOS</span>
+ls<span class="w"> </span>-la<span class="w"> </span>/dev/tty*
+
+<span class="c1"># List available ports on Windows</span>
+MODE
+</pre></div>
+</div>
+<p><strong>Permission Denied</strong> (Linux/macOS)</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Add user to dialout group</span>
+sudo<span class="w"> </span>usermod<span class="w"> </span>-a<span class="w"> </span>-G<span class="w"> </span>dialout<span class="w"> </span><span class="nv">$USER</span>
+<span class="c1"># Log out and back in</span>
+</pre></div>
+</div>
+</section>
+<section id="baud-rate-issues">
+<h3>Baud Rate Issues<a class="headerlink" href="#baud-rate-issues" title="Link to this heading"></a></h3>
+<p>Verify device baudrate:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Test Different Baud Rates
+    FOR    ${baud}    IN    9600    115200    230400
+        Log    Testing baud rate ${baud}
+        Run Keyword And Ignore Error
+        ...    Connect To Uart Port    /dev/ttyUSB0    baudrate=${baud}
+        Run Keyword If    '${baud}' == '115200'
+        ...    Send Command And Verify    help    Available commands
+        Run Keyword And Ignore Error
+        ...    Disconnect From Uart Port    /dev/ttyUSB0
+    END
+</pre></div>
+</div>
+</section>
+<section id="response-timeout">
+<h3>Response Timeout<a class="headerlink" href="#response-timeout" title="Link to this heading"></a></h3>
+<p>Increase timeout for slow devices:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Send Command And Verify    version    v1.0.0    timeout=30s
+</pre></div>
+</div>
+</section>
+<section id="no-response">
+<h3>No Response<a class="headerlink" href="#no-response" title="Link to this heading"></a></h3>
+<p>Verify device is connected and communicating:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Debug Connection
+    Connect To Uart Port    /dev/ttyUSB0
+    Log Uart Port    port=/dev/ttyUSB0
+    Send Command And Verify    ${EMPTY}
+    Log    Device should echo or respond
+</pre></div>
+</div>
+</section>
+</section>
+<section id="setup-and-teardown">
+<h2>Setup and Teardown<a class="headerlink" href="#setup-and-teardown" title="Link to this heading"></a></h2>
+<section id="automatic-cleanup">
+<h3>Automatic Cleanup<a class="headerlink" href="#automatic-cleanup" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.uart.dut.Dut
+Test Teardown    Disconnect All Ports
+
+*** Keywords ***
+Disconnect All Ports
+    Run Keyword And Ignore Error    Disconnect From Uart Port    /dev/ttyUSB0
+    Run Keyword And Ignore Error    Disconnect From Uart Port    /dev/ttyUSB1
+
+*** Test Cases ***
+Test With Auto Cleanup
+    Connect To Uart Port    /dev/ttyUSB0
+    Send Command And Verify    help    Available commands
+</pre></div>
+</div>
+</section>
+</section>
+<section id="device-communication-pattern">
+<h2>Device Communication Pattern<a class="headerlink" href="#device-communication-pattern" title="Link to this heading"></a></h2>
+<section id="recommended-pattern">
+<h3>Recommended Pattern<a class="headerlink" href="#recommended-pattern" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.uart.dut.Dut
+Test Setup         Connect To Device
+Test Teardown      Disconnect From Device
+
+*** Variables ***
+${UART_PORT}       /dev/ttyUSB0
+${BAUDRATE}        115200
+${TIMEOUT}         10s
+
+*** Keywords ***
+Connect To Device
+    Log    Connecting to ${UART_PORT}
+    Connect To Uart Port    ${UART_PORT}    baudrate=${BAUDRATE}
+    Sleep    1s
+
+Disconnect From Device
+    Log    Disconnecting from ${UART_PORT}
+    Disconnect From Uart Port    ${UART_PORT}
+
+Send Test Command
+    [Arguments]    ${command}    ${expected}=${EMPTY}
+    Send Command And Verify    ${command}    ${expected}    timeout=${TIMEOUT}
+
+*** Test Cases ***
+Device Responds To Help
+    Send Test Command    help    Available commands
+
+Device Version Query
+    Send Test Command    version    v
+
+Device Reset
+    Send Test Command    reset
+</pre></div>
+</div>
+</section>
+</section>
+<section id="best-practices">
+<h2>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Always Disconnect</strong> - Clean up connections in teardown</p></li>
+<li><p><strong>Use Timeouts</strong> - Set appropriate timeouts for slow devices</p></li>
+<li><p><strong>Verify Responses</strong> - Check for expected output or exceptions</p></li>
+<li><p><strong>Handle Errors</strong> - Use <code class="docutils literal notranslate"><span class="pre">Run</span> <span class="pre">Keyword</span> <span class="pre">And</span> <span class="pre">Ignore</span> <span class="pre">Error</span></code> when needed</p></li>
+<li><p><strong>Log Communication</strong> - Use <code class="docutils literal notranslate"><span class="pre">Log</span> <span class="pre">Uart</span> <span class="pre">Port</span></code> for debugging</p></li>
+<li><p><strong>Multiple Ports</strong> - Use aliases for clean multi-device code</p></li>
+<li><p><strong>Configuration Variables</strong> - Define port and baud rate as variables</p></li>
+<li><p><strong>Flow Control</strong> - Enable when device requires it</p></li>
+</ol>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="creating_tests.html"><span class="doc">Creating Tests</span></a> - Test creation patterns</p></li>
+<li><p><a class="reference internal" href="network_testing.html"><span class="doc">Network Testing</span></a> - Network communication</p></li>
+<li><p><a class="reference internal" href="../api/uart.html"><span class="doc">UART</span></a> - Full UART API reference</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="creating_tests.html" class="btn btn-neutral float-left" title="Creating Tests" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="network_testing.html" class="btn btn-neutral float-right" title="Network Testing" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024 Texas Instruments Incorporated - https://www.ti.com.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

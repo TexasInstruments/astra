@@ -1,0 +1,580 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creating Tests &mdash; ASTRA - Automated System Test Robot Application</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=acc74ff5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="UART Communication" href="uart_communication.html" />
+    <link rel="prev" title="Quick Start" href="../overview/quickstart.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ASTRA
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/quickstart.html">Quick Start</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guides</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Creating Tests</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#test-structure">Test Structure</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#basic-test-file">Basic Test File</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sections-explained">Sections Explained</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-organization">Test Organization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#keywords-and-assertions">Keywords and Assertions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#built-in-keywords">Built-in Keywords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#keyword-documentation">Keyword Documentation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#custom-keywords-in-resources">Custom Keywords in Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#python-libraries">Python Libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#setup-and-teardown">Setup and Teardown</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#variables-and-data">Variables and Data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#define-variables">Define Variables</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scalar-variables">Scalar Variables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#list-variables">List Variables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dictionary-variables">Dictionary Variables</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#using-variables-in-tests">Using Variables in Tests</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#parameterized-tests">Parameterized Tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#loops">Loops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#conditionals">Conditionals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#error-handling">Error Handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#logging">Logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tags">Tags</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#naming-conventions">Naming Conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#best-practices">Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#documentation">Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#comments">Comments</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="uart_communication.html">UART Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network_testing.html">Network Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hardware_control.html">Hardware Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reporting.html">Reporting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/uart.html">UART</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/network.html">Network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/automation_header.html">Automation Header</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ASTRA</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Creating Tests</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/creating_tests.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="creating-tests">
+<h1>Creating Tests<a class="headerlink" href="#creating-tests" title="Link to this heading"></a></h1>
+<section id="test-structure">
+<h2>Test Structure<a class="headerlink" href="#test-structure" title="Link to this heading"></a></h2>
+<p>ASTRA tests follow Robot Framework’s keyword-driven format organized in <code class="docutils literal notranslate"><span class="pre">.robot</span></code> files.</p>
+<section id="basic-test-file">
+<h3>Basic Test File<a class="headerlink" href="#basic-test-file" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Documentation    Suite describing what these tests do
+Library          MyCustomLibrary
+Resource         resources/common.resource
+
+*** Variables ***
+${TIMEOUT}       30s
+${RETRY_COUNT}   3
+
+*** Test Cases ***
+First Test Case
+    [Documentation]    What this test does
+    [Tags]             smoke    critical
+    Log                Test execution starts
+    Some Keyword       arg1    arg2
+
+Second Test Case
+    [Setup]            Setup Keyword
+    [Teardown]         Cleanup Keyword
+    Log                Another test
+    Should Be Equal    ${var}    expected_value
+</pre></div>
+</div>
+</section>
+</section>
+<section id="sections-explained">
+<h2>Sections Explained<a class="headerlink" href="#sections-explained" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><strong>Settings</strong></dt><dd><p>Imports libraries, resources, and test configuration.</p>
+</dd>
+<dt><strong>Variables</strong></dt><dd><p>Define constants and test data accessible by all tests in the file.</p>
+</dd>
+<dt><strong>Test Cases</strong></dt><dd><p>Individual test cases with keywords and assertions.</p>
+</dd>
+</dl>
+</section>
+<section id="test-organization">
+<h2>Test Organization<a class="headerlink" href="#test-organization" title="Link to this heading"></a></h2>
+<p>Recommended project structure:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>project/
+├──<span class="w"> </span>tests/
+│<span class="w">   </span>├──<span class="w"> </span>suites/
+│<span class="w">   </span>│<span class="w">   </span>├──<span class="w"> </span>smoke_tests.robot
+│<span class="w">   </span>│<span class="w">   </span>├──<span class="w"> </span>regression_tests.robot
+│<span class="w">   </span>│<span class="w">   </span>└──<span class="w"> </span>performance_tests.robot
+│<span class="w">   </span>└──<span class="w"> </span>integration/
+│<span class="w">       </span>├──<span class="w"> </span>uart_integration.robot
+│<span class="w">       </span>└──<span class="w"> </span>network_integration.robot
+├──<span class="w"> </span>resources/
+│<span class="w">   </span>├──<span class="w"> </span>common.resource
+│<span class="w">   </span>├──<span class="w"> </span>uart.resource
+│<span class="w">   </span>├──<span class="w"> </span>network.resource
+│<span class="w">   </span>└──<span class="w"> </span>variables.py
+├──<span class="w"> </span>output/
+├──<span class="w"> </span>requirements.txt
+└──<span class="w"> </span>README.md
+</pre></div>
+</div>
+</section>
+<section id="keywords-and-assertions">
+<h2>Keywords and Assertions<a class="headerlink" href="#keywords-and-assertions" title="Link to this heading"></a></h2>
+<section id="built-in-keywords">
+<h3>Built-in Keywords<a class="headerlink" href="#built-in-keywords" title="Link to this heading"></a></h3>
+<p>ASTRA includes common keywords:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Using Built-in Keywords
+    Log    Message to log
+    Sleep    1s
+    Should Be Equal    ${actual}    ${expected}
+    Should Contain    ${text}    substring
+    Should Be True    ${condition}
+    Run Keyword If    '${flag}' == 'True'    Log    Flag is true
+</pre></div>
+</div>
+</section>
+<section id="keyword-documentation">
+<h3>Keyword Documentation<a class="headerlink" href="#keyword-documentation" title="Link to this heading"></a></h3>
+<p>Search for keywords in VS Code:</p>
+<ul class="simple">
+<li><p>Press <code class="docutils literal notranslate"><span class="pre">F5</span></code> to open keyword search</p></li>
+<li><p>Type keyword name to find documentation</p></li>
+<li><p>Hover over keyword to see inline documentation</p></li>
+</ul>
+</section>
+</section>
+<section id="custom-keywords-in-resources">
+<h2>Custom Keywords in Resources<a class="headerlink" href="#custom-keywords-in-resources" title="Link to this heading"></a></h2>
+<p>Create reusable keywords in <code class="docutils literal notranslate"><span class="pre">.resource</span></code> files:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Keywords ***
+Setup Device
+    [Documentation]    Initialize and connect to device
+    [Arguments]        ${port}    ${baudrate}=115200
+    Log    Connecting to ${port} at ${baudrate} baud
+    Connect To Uart Port    ${port}    baudrate=${baudrate}
+    Sleep    1s
+    Log    Device ready
+
+Send And Verify Command
+    [Documentation]    Send command and verify output
+    [Arguments]        ${command}    ${expected}    ${timeout}=10s
+    Send Command And Verify    ${command}    ${expected}
+    Log    Command verified
+</pre></div>
+</div>
+<p>Usage:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Resource    ../resources/common.resource
+
+*** Test Cases ***
+Test Device Communication
+    Setup Device    /dev/ttyUSB0    115200
+    Send And Verify Command    version    v1.0.0
+</pre></div>
+</div>
+</section>
+<section id="python-libraries">
+<h2>Python Libraries<a class="headerlink" href="#python-libraries" title="Link to this heading"></a></h2>
+<p>Create custom Python libraries for complex logic:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># resources/helpers.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">robot.api.deco</span><span class="w"> </span><span class="kn">import</span> <span class="n">keyword</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TestHelpers</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Custom test helpers"""</span>
+
+    <span class="nd">@keyword</span><span class="p">(</span><span class="s1">'Convert Temperature'</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert_temperature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">celsius</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Convert Celsius to Fahrenheit"""</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">celsius</span><span class="p">)</span> <span class="o">*</span> <span class="mi">9</span><span class="o">/</span><span class="mi">5</span> <span class="o">+</span> <span class="mi">32</span>
+
+    <span class="nd">@keyword</span><span class="p">(</span><span class="s1">'Validate IP Address'</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_ip</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ip_address</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate IP address format"""</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">ip_address</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid IP: </span><span class="si">{</span><span class="n">parts</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
+            <span class="n">num</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">num</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">num</span> <span class="o">&gt;</span> <span class="mi">255</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid octet: </span><span class="si">{</span><span class="n">num</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Import and use:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    helpers.TestHelpers
+
+*** Test Cases ***
+Test Custom Keywords
+    ${f}=    Convert Temperature    25
+    Log    25°C = ${f}°F
+    Validate IP Address    192.168.1.1
+</pre></div>
+</div>
+</section>
+<section id="setup-and-teardown">
+<h2>Setup and Teardown<a class="headerlink" href="#setup-and-teardown" title="Link to this heading"></a></h2>
+<p>Initialize and clean up resources:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Suite Setup        Initialize Test Environment
+Suite Teardown     Cleanup Test Environment
+Test Setup         Setup Test
+Test Teardown      Cleanup Test
+
+*** Keywords ***
+Initialize Test Environment
+    Log    Suite setup: start
+    Create Directory    ./output
+
+Cleanup Test Environment
+    Log    Suite teardown: end
+    Remove Directory    ./output
+
+Setup Test
+    [Documentation]    Before each test
+    Connect To Uart Port    /dev/ttyUSB0
+
+Cleanup Test
+    [Documentation]    After each test
+    Disconnect From Uart Port    /dev/ttyUSB0
+
+*** Test Cases ***
+Test With Automatic Setup
+    Log    Test runs with setup/teardown
+</pre></div>
+</div>
+</section>
+<section id="variables-and-data">
+<h2>Variables and Data<a class="headerlink" href="#variables-and-data" title="Link to this heading"></a></h2>
+<section id="define-variables">
+<h3>Define Variables<a class="headerlink" href="#define-variables" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Variables ***
+${STRING}          Hello World
+${NUMBER}          42
+${TIMEOUT}         30s
+@{LIST}            item1    item2    item3
+&amp;{DICT}            name=John    age=30    city=NYC
+</pre></div>
+</div>
+<section id="scalar-variables">
+<h4>Scalar Variables<a class="headerlink" href="#scalar-variables" title="Link to this heading"></a></h4>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>${variable}         value
+${timeout}          30s
+${port}             /dev/ttyUSB0
+</pre></div>
+</div>
+</section>
+<section id="list-variables">
+<h4>List Variables<a class="headerlink" href="#list-variables" title="Link to this heading"></a></h4>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>@{test_cases}       test1    test2    test3
+@{ports}            /dev/ttyUSB0    /dev/ttyUSB1
+</pre></div>
+</div>
+</section>
+<section id="dictionary-variables">
+<h4>Dictionary Variables<a class="headerlink" href="#dictionary-variables" title="Link to this heading"></a></h4>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>&amp;{config}           host=192.168.1.1    port=8080    debug=True
+</pre></div>
+</div>
+</section>
+</section>
+<section id="using-variables-in-tests">
+<h3>Using Variables in Tests<a class="headerlink" href="#using-variables-in-tests" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Variables ***
+${DEVICE_IP}       192.168.1.100
+${TIMEOUT}         30s
+
+*** Test Cases ***
+Test With Variables
+    Log    Connecting to ${DEVICE_IP}
+    Sleep    ${TIMEOUT}
+</pre></div>
+</div>
+</section>
+</section>
+<section id="parameterized-tests">
+<h2>Parameterized Tests<a class="headerlink" href="#parameterized-tests" title="Link to this heading"></a></h2>
+<p>Run same test with different data:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Test Multiple Devices
+    [Template]    Test Device Connection
+    /dev/ttyUSB0    115200
+    /dev/ttyUSB1    115200
+    COM3            9600
+
+*** Keywords ***
+Test Device Connection
+    [Arguments]    ${port}    ${baudrate}
+    Connect To Uart Port    ${port}    baudrate=${baudrate}
+    Log    ${port} connected at ${baudrate} baud
+</pre></div>
+</div>
+</section>
+<section id="loops">
+<h2>Loops<a class="headerlink" href="#loops" title="Link to this heading"></a></h2>
+<p>Repeat operations:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Loop Over List
+    @{items}=    Create List    item1    item2    item3
+    FOR    ${item}    IN    @{items}
+        Log    Processing ${item}
+    END
+
+Loop With Count
+    FOR    ${i}    IN RANGE    10
+        Log    Iteration ${i}
+    END
+
+Stress Test
+    FOR    ${count}    IN RANGE    100
+        Send Command And Verify    test    success
+    END
+</pre></div>
+</div>
+</section>
+<section id="conditionals">
+<h2>Conditionals<a class="headerlink" href="#conditionals" title="Link to this heading"></a></h2>
+<p>Execute keywords conditionally:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Conditional Execution
+    ${status}=    Set Variable    enabled
+    Run Keyword If    '${status}' == 'enabled'
+    ...    Log    Feature is enabled
+    ...    ELSE
+    ...    Log    Feature is disabled
+</pre></div>
+</div>
+</section>
+<section id="error-handling">
+<h2>Error Handling<a class="headerlink" href="#error-handling" title="Link to this heading"></a></h2>
+<p>Handle expected failures:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Error Handling
+    Run Keyword And Ignore Error    Command That Might Fail
+    Run Keyword And Continue On Failure    Important Check
+    Run Keyword And Expect Error    AssertionError    Failing Keyword
+</pre></div>
+</div>
+</section>
+<section id="logging">
+<h2>Logging<a class="headerlink" href="#logging" title="Link to this heading"></a></h2>
+<p>Add logging for debugging:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Test With Logging
+    Log    Info message
+    Log    Debug message    DEBUG
+    Log    Warning message    WARN
+    Log Many    var1=${var1}    var2=${var2}
+    Log    HTML content    HTML=True
+</pre></div>
+</div>
+</section>
+<section id="tags">
+<h2>Tags<a class="headerlink" href="#tags" title="Link to this heading"></a></h2>
+<p>Organize and filter tests:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Critical System Test
+    [Tags]    critical    smoke    p0
+    Log    Critical test
+
+Optional Feature Test
+    [Tags]    optional    p2
+    Log    Optional test
+
+Hardware Test
+    [Tags]    hardware    uart    slow
+    Log    Hardware test
+</pre></div>
+</div>
+<p>Run specific tags:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>robot<span class="w"> </span>--include<span class="w"> </span>critical<span class="w"> </span>tests/
+robot<span class="w"> </span>--exclude<span class="w"> </span>slow<span class="w"> </span>tests/
+robot<span class="w"> </span>--include<span class="w"> </span>smoke<span class="w"> </span>tests/
+</pre></div>
+</div>
+</section>
+<section id="naming-conventions">
+<h2>Naming Conventions<a class="headerlink" href="#naming-conventions" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><strong>Test Names</strong></dt><dd><ul class="simple">
+<li><p>Use descriptive names: <code class="docutils literal notranslate"><span class="pre">Should</span> <span class="pre">Connect</span> <span class="pre">To</span> <span class="pre">Device</span> <span class="pre">On</span> <span class="pre">Correct</span> <span class="pre">Port</span></code></p></li>
+<li><p>Avoid: <code class="docutils literal notranslate"><span class="pre">test1</span></code>, <code class="docutils literal notranslate"><span class="pre">test_x</span></code></p></li>
+</ul>
+</dd>
+<dt><strong>Keyword Names</strong></dt><dd><ul class="simple">
+<li><p>Use title case: <code class="docutils literal notranslate"><span class="pre">Connect</span> <span class="pre">To</span> <span class="pre">Uart</span> <span class="pre">Port</span></code></p></li>
+<li><p>Use descriptive verbs: <code class="docutils literal notranslate"><span class="pre">Send</span></code>, <code class="docutils literal notranslate"><span class="pre">Verify</span></code>, <code class="docutils literal notranslate"><span class="pre">Connect</span></code></p></li>
+</ul>
+</dd>
+<dt><strong>Variables</strong></dt><dd><ul class="simple">
+<li><p>Uppercase: <code class="docutils literal notranslate"><span class="pre">${TIMEOUT}</span></code>, <code class="docutils literal notranslate"><span class="pre">${DEVICE_IP}</span></code></p></li>
+<li><p>Descriptive: <code class="docutils literal notranslate"><span class="pre">${UART_TIMEOUT}</span></code> not <code class="docutils literal notranslate"><span class="pre">${TO}</span></code></p></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section id="best-practices">
+<h2>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Keep Tests Simple</strong> - Each test should test one thing</p></li>
+<li><p><strong>Use Keywords</strong> - Extract common patterns into keywords</p></li>
+<li><p><strong>Clear Assertions</strong> - Use descriptive assertion messages</p></li>
+<li><p><strong>Avoid Hardcoding</strong> - Use variables for configuration</p></li>
+<li><p><strong>Document</strong> - Add documentation to tests and keywords</p></li>
+<li><p><strong>Use Resources</strong> - Share keywords across test files</p></li>
+<li><p><strong>Tag Tests</strong> - Use tags for organization and filtering</p></li>
+<li><p><strong>Handle Setup/Teardown</strong> - Clean up after tests</p></li>
+<li><p><strong>Meaningful Names</strong> - Avoid ambiguous test names</p></li>
+<li><p><strong>Version Control</strong> - Keep tests in git with README</p></li>
+</ol>
+</section>
+<section id="documentation">
+<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading"></a></h2>
+<p>Add documentation to tests:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Documentation    Suite for testing UART communication
+...              Covers basic connectivity and data transfer
+
+*** Test Cases ***
+Connect And Send Data
+    [Documentation]    Verify device accepts serial commands
+    ...                and returns expected responses
+    [Tags]             critical    uart
+    Connect To Device
+    Send And Verify    version    v1.0
+</pre></div>
+</div>
+<section id="comments">
+<h3>Comments<a class="headerlink" href="#comments" title="Link to this heading"></a></h3>
+<p>Add comments for clarity:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Complex Test
+    Log    Initialize device
+    Connect To Device    /dev/ttyUSB0
+    # Wait for device to boot
+    Sleep    2s
+    Log    Device ready
+</pre></div>
+</div>
+</section>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="uart_communication.html"><span class="doc">UART Communication</span></a> - UART-specific test patterns</p></li>
+<li><p><a class="reference internal" href="network_testing.html"><span class="doc">Network Testing</span></a> - Network testing examples</p></li>
+<li><p><a class="reference internal" href="../api/uart.html"><span class="doc">UART</span></a> - UART library reference</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../overview/quickstart.html" class="btn btn-neutral float-left" title="Quick Start" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="uart_communication.html" class="btn btn-neutral float-right" title="UART Communication" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024 Texas Instruments Incorporated - https://www.ti.com.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

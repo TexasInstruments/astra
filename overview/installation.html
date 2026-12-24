@@ -1,0 +1,354 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installation &mdash; ASTRA - Automated System Test Robot Application</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=acc74ff5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Quick Start" href="quickstart.html" />
+    <link rel="prev" title="Introduction" href="introduction.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ASTRA
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Introduction</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#standard-installation">Standard Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#using-virtual-environment-recommended">Using Virtual Environment (Recommended)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#direct-installation">Direct Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#optional-features">Optional Features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#reports">Reports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#audio">Audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vision">Vision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#saleae">Saleae</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#multiple-extras">Multiple Extras</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#verification">Verification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#vs-code-setup">VS Code Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#install-vs-code">Install VS Code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-robot-framework-extension">Install Robot Framework Extension</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#opening-a-test-suite">Opening a Test Suite</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#command-not-found">Command Not Found</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#import-errors">Import Errors</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#upgrade-installation">Upgrade Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#docker-installation">Docker Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/creating_tests.html">Creating Tests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/uart_communication.html">UART Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/network_testing.html">Network Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hardware_control.html">Hardware Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reporting.html">Reporting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/uart.html">UART</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/network.html">Network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/automation_header.html">Automation Header</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/contributing.html">Contributing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ASTRA</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Installation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/overview/installation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="installation">
+<h1>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Python 3.10 or newer</strong> - Check your Python version with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">--version</span></code></p></li>
+<li><p><strong>pip</strong> - Python package manager (included with Python 3.4+)</p></li>
+<li><p><strong>Virtual environment</strong> (recommended) - Isolate ASTRA dependencies from your system</p></li>
+</ul>
+</section>
+<section id="standard-installation">
+<h2>Standard Installation<a class="headerlink" href="#standard-installation" title="Link to this heading"></a></h2>
+<section id="using-virtual-environment-recommended">
+<h3>Using Virtual Environment (Recommended)<a class="headerlink" href="#using-virtual-environment-recommended" title="Link to this heading"></a></h3>
+<ol class="arabic">
+<li><p>Create a virtual environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+</pre></div>
+</div>
+</li>
+<li><p>Activate the environment:</p>
+<p><strong>Linux/macOS:</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+</pre></div>
+</div>
+<p><strong>Windows:</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>.<span class="se">\.</span>venv<span class="se">\S</span>cripts<span class="se">\a</span>ctivate
+</pre></div>
+</div>
+</li>
+<li><p>Install ASTRA:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>astra
+</pre></div>
+</div>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>After exiting the virtual environment with <code class="docutils literal notranslate"><span class="pre">deactivate</span></code>, you must reactivate it to use ASTRA again.</p>
+</div>
+</section>
+<section id="direct-installation">
+<h3>Direct Installation<a class="headerlink" href="#direct-installation" title="Link to this heading"></a></h3>
+<p>If you prefer not to use a virtual environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>astra
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Direct installation may cause conflicts with existing packages on your system.</p>
+</div>
+</section>
+</section>
+<section id="optional-features">
+<h2>Optional Features<a class="headerlink" href="#optional-features" title="Link to this heading"></a></h2>
+<p>ASTRA supports optional extras for additional functionality:</p>
+<section id="reports">
+<h3>Reports<a class="headerlink" href="#reports" title="Link to this heading"></a></h3>
+<p>Histogram plots and Excel reports:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"astra[reports]"</span>
+</pre></div>
+</div>
+<p>Includes: numpy, matplotlib, openpyxl</p>
+</section>
+<section id="audio">
+<h3>Audio<a class="headerlink" href="#audio" title="Link to this heading"></a></h3>
+<p>Audio measurement and analysis (Windows only):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"astra[audio]"</span>
+</pre></div>
+</div>
+<p>Includes: reports dependencies + scipy, sounddevice</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Requires PortAudio and ASIO driver installed separately on Windows.</p>
+</div>
+</section>
+<section id="vision">
+<h3>Vision<a class="headerlink" href="#vision" title="Link to this heading"></a></h3>
+<p>Image comparison utilities:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"astra[vision]"</span>
+</pre></div>
+</div>
+<p>Includes: numpy, opencv-python</p>
+</section>
+<section id="saleae">
+<h3>Saleae<a class="headerlink" href="#saleae" title="Link to this heading"></a></h3>
+<p>Saleae logic analyzer support:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"astra[saleae]"</span>
+</pre></div>
+</div>
+<p>Includes: logic2-automation</p>
+</section>
+<section id="multiple-extras">
+<h3>Multiple Extras<a class="headerlink" href="#multiple-extras" title="Link to this heading"></a></h3>
+<p>Install multiple extras together:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"astra[reports,vision,saleae]"</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
+<p>Verify the installation by running:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>astra<span class="w"> </span>--version
+</pre></div>
+</div>
+<p>You should see the version number and welcome message.</p>
+</section>
+<section id="vs-code-setup">
+<h2>VS Code Setup<a class="headerlink" href="#vs-code-setup" title="Link to this heading"></a></h2>
+<p>ASTRA works best with VS Code and a Robot Framework extension.</p>
+<section id="install-vs-code">
+<h3>Install VS Code<a class="headerlink" href="#install-vs-code" title="Link to this heading"></a></h3>
+<p>Download and install <a class="reference external" href="https://code.visualstudio.com/">Visual Studio Code</a>.</p>
+</section>
+<section id="install-robot-framework-extension">
+<h3>Install Robot Framework Extension<a class="headerlink" href="#install-robot-framework-extension" title="Link to this heading"></a></h3>
+<p>ASTRA recommends the <strong>RobotCode</strong> extension:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>code<span class="w"> </span>--install-extension<span class="w"> </span>d-biehl.robotcode
+</pre></div>
+</div>
+<p>Alternatively, install from the VS Code extension marketplace:</p>
+<ul class="simple">
+<li><p><strong>Name:</strong> RobotCode - Robot Framework Support</p></li>
+<li><p><strong>ID:</strong> d-biehl.robotcode</p></li>
+<li><p><strong>Publisher:</strong> Daniel Biehl</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Only install one Robot Framework extension. Do not install both RobotCode and Robot Framework Language Server.</p>
+</div>
+</section>
+<section id="opening-a-test-suite">
+<h3>Opening a Test Suite<a class="headerlink" href="#opening-a-test-suite" title="Link to this heading"></a></h3>
+<p>Open your test suite folder in VS Code:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>astra<span class="w">                    </span><span class="c1"># Opens current directory</span>
+astra<span class="w"> </span>/path/to/tests<span class="w">     </span><span class="c1"># Opens specific directory</span>
+</pre></div>
+</div>
+<p>This requires the <code class="docutils literal notranslate"><span class="pre">code</span></code> command on your PATH.</p>
+</section>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<section id="command-not-found">
+<h3>Command Not Found<a class="headerlink" href="#command-not-found" title="Link to this heading"></a></h3>
+<p>If <code class="docutils literal notranslate"><span class="pre">astra</span></code> command is not found, ensure:</p>
+<ol class="arabic simple">
+<li><p>Virtual environment is activated (if using one)</p></li>
+<li><p>ASTRA is installed: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">list</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">astra</span></code></p></li>
+<li><p>Python bin directory is on PATH</p></li>
+</ol>
+</section>
+<section id="import-errors">
+<h3>Import Errors<a class="headerlink" href="#import-errors" title="Link to this heading"></a></h3>
+<p>If you get <code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code> for a library:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ne">ModuleNotFoundError</span><span class="p">:</span> <span class="n">No</span> <span class="n">module</span> <span class="n">named</span> <span class="s1">'numpy'</span>
+</pre></div>
+</div>
+<p>Install the required extra:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"astra[reports]"</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="upgrade-installation">
+<h2>Upgrade Installation<a class="headerlink" href="#upgrade-installation" title="Link to this heading"></a></h2>
+<p>Upgrade ASTRA to the latest version:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>astra
+</pre></div>
+</div>
+<p>Or upgrade with extras:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span><span class="s2">"astra[reports,vision]"</span>
+</pre></div>
+</div>
+</section>
+<section id="docker-installation">
+<h2>Docker Installation<a class="headerlink" href="#docker-installation" title="Link to this heading"></a></h2>
+<p>A Docker container with all dependencies is available:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>astra:latest<span class="w"> </span>docker/
+docker<span class="w"> </span>run<span class="w"> </span>-it<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>:/workspace<span class="w"> </span>astra:latest
+</pre></div>
+</div>
+<p>Build the container:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./docker/build_astra.sh
+</pre></div>
+</div>
+<p>Start a container:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./docker/start_astra.sh
+</pre></div>
+</div>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
+<p>After installation, see <a class="reference internal" href="quickstart.html"><span class="doc">Quick Start</span></a> to create your first test suite.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="introduction.html" class="btn btn-neutral float-left" title="Introduction" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="quickstart.html" class="btn btn-neutral float-right" title="Quick Start" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024 Texas Instruments Incorporated - https://www.ti.com.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

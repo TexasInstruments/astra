@@ -1,0 +1,204 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Network &mdash; ASTRA - Automated System Test Robot Application</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=acc74ff5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Automation Header" href="automation_header.html" />
+    <link rel="prev" title="UART" href="uart.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ASTRA
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/quickstart.html">Quick Start</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/creating_tests.html">Creating Tests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/uart_communication.html">UART Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/network_testing.html">Network Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hardware_control.html">Hardware Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reporting.html">Reporting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="uart.html">UART</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Network</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#network-library-api-reference">Network Library API Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ping">Ping</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ping-dut">Ping Dut</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#set-dut-for-network">Set Dut For Network</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#iperf3">iPerf3</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#start-iperf-server">Start Iperf Server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#send-iperf-client-command">Send Iperf Client Command</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#get-iperf-result">Get Iperf Result</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="automation_header.html">Automation Header</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/contributing.html">Contributing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ASTRA</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Network</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/network.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="network">
+<h1>Network<a class="headerlink" href="#network" title="Link to this heading"></a></h1>
+<section id="network-library-api-reference">
+<h2>Network Library API Reference<a class="headerlink" href="#network-library-api-reference" title="Link to this heading"></a></h2>
+<p>Network testing utilities for embedded systems.</p>
+</section>
+<section id="ping">
+<h2>Ping<a class="headerlink" href="#ping" title="Link to this heading"></a></h2>
+<p>Module: <code class="docutils literal notranslate"><span class="pre">astra.network.ethernet_interface.EthernetInterface</span></code></p>
+<section id="ping-dut">
+<h3>Ping Dut<a class="headerlink" href="#ping-dut" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Ping Dut    ${destination}    count=4
+</pre></div>
+</div>
+<p>Ping a network device.</p>
+<dl class="simple">
+<dt><strong>Arguments:</strong></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">destination</span></code> (str): IP address to ping</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">count</span></code> (int, optional): Number of packets (default: 4)</p></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section id="set-dut-for-network">
+<h3>Set Dut For Network<a class="headerlink" href="#set-dut-for-network" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Set Dut For Network    ${dut_ip}    ${gateway_ip}
+</pre></div>
+</div>
+<p>Configure network device.</p>
+</section>
+</section>
+<section id="iperf3">
+<h2>iPerf3<a class="headerlink" href="#iperf3" title="Link to this heading"></a></h2>
+<p>Module: <code class="docutils literal notranslate"><span class="pre">astra.network.iperf3.IPerf3</span></code></p>
+<section id="start-iperf-server">
+<h3>Start Iperf Server<a class="headerlink" href="#start-iperf-server" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Start Iperf Server
+</pre></div>
+</div>
+<p>Start iPerf3 server for bandwidth testing.</p>
+</section>
+<section id="send-iperf-client-command">
+<h3>Send Iperf Client Command<a class="headerlink" href="#send-iperf-client-command" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Send Iperf Client Command    ${target_ip}    bandwidth=5G
+</pre></div>
+</div>
+<p>Send command to iPerf3 client.</p>
+</section>
+<section id="get-iperf-result">
+<h3>Get Iperf Result<a class="headerlink" href="#get-iperf-result" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>${result}=    Get Iperf Result
+</pre></div>
+</div>
+<p>Get iPerf3 test results.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../guides/network_testing.html"><span class="doc">Network Testing</span></a> - Network testing guide</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="uart.html" class="btn btn-neutral float-left" title="UART" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="automation_header.html" class="btn btn-neutral float-right" title="Automation Header" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024 Texas Instruments Incorporated - https://www.ti.com.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

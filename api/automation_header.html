@@ -1,0 +1,193 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automation Header &mdash; ASTRA - Automated System Test Robot Application</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=acc74ff5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Contributing" href="../guides/contributing.html" />
+    <link rel="prev" title="Network" href="network.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ASTRA
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/quickstart.html">Quick Start</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/creating_tests.html">Creating Tests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/uart_communication.html">UART Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/network_testing.html">Network Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/hardware_control.html">Hardware Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guides/reporting.html">Reporting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="uart.html">UART</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network.html">Network</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Automation Header</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#automation-header-api-reference">Automation Header API Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#configuration">Configuration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#set-dut">Set Dut</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#power-management">Power Management</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#measure-power">Measure Power</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#boot-mode-control">Boot Mode Control</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#set-boot-mode">Set Boot Mode</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#see-also">See Also</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/contributing.html">Contributing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ASTRA</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Automation Header</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/automation_header.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="automation-header">
+<h1>Automation Header<a class="headerlink" href="#automation-header" title="Link to this heading"></a></h1>
+<section id="automation-header-api-reference">
+<h2>Automation Header API Reference<a class="headerlink" href="#automation-header-api-reference" title="Link to this heading"></a></h2>
+<p>Control DUT through automation headers for power and boot mode management.</p>
+<p>Module: <code class="docutils literal notranslate"><span class="pre">astra.automation_header.automation_header.AutomationHeader</span></code></p>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="set-dut">
+<h3>Set Dut<a class="headerlink" href="#set-dut" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Set Dut    ${device_name}
+</pre></div>
+</div>
+<p>Configure automation header for specified device.</p>
+</section>
+</section>
+<section id="power-management">
+<h2>Power Management<a class="headerlink" href="#power-management" title="Link to this heading"></a></h2>
+<section id="measure-power">
+<h3>Measure Power<a class="headerlink" href="#measure-power" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>${power}=    Measure Power
+</pre></div>
+</div>
+<p>Measure device power consumption.</p>
+<p><strong>Returns:</strong> Power measurement result</p>
+</section>
+</section>
+<section id="boot-mode-control">
+<h2>Boot Mode Control<a class="headerlink" href="#boot-mode-control" title="Link to this heading"></a></h2>
+<section id="set-boot-mode">
+<h3>Set Boot Mode<a class="headerlink" href="#set-boot-mode" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>Set Boot Mode    ${boot_mode}
+</pre></div>
+</div>
+<p>Set device boot mode (e.g., uart_bootloader, normal).</p>
+<dl class="simple">
+<dt><strong>Arguments:</strong></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">boot_mode</span></code> (str): Boot mode to set</p></li>
+</ul>
+</dd>
+</dl>
+</section>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../guides/hardware_control.html"><span class="doc">Hardware Control</span></a> - Hardware control guide</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="network.html" class="btn btn-neutral float-left" title="Network" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../guides/contributing.html" class="btn btn-neutral float-right" title="Contributing" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024 Texas Instruments Incorporated - https://www.ti.com.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

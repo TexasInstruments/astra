@@ -1,0 +1,272 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware Control &mdash; ASTRA - Automated System Test Robot Application</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=acc74ff5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reporting" href="reporting.html" />
+    <link rel="prev" title="Network Testing" href="network_testing.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ASTRA
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/quickstart.html">Quick Start</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guides</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="creating_tests.html">Creating Tests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="uart_communication.html">UART Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network_testing.html">Network Testing</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Hardware Control</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#hardware-control-features">Hardware Control Features</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#automation-header-basics">Automation Header Basics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#setup-automation-header">Setup Automation Header</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#power-control">Power Control</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#measure-power">Measure Power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#boot-mode-control">Boot Mode Control</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#openocd-integration">OpenOCD Integration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#debug-probe-setup">Debug Probe Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#program-device">Program Device</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#multiple-boards">Multiple Boards</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#control-multiple-devices">Control Multiple Devices</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#best-practices">Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reporting.html">Reporting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/uart.html">UART</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/network.html">Network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/automation_header.html">Automation Header</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ASTRA</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Hardware Control</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/hardware_control.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="hardware-control">
+<h1>Hardware Control<a class="headerlink" href="#hardware-control" title="Link to this heading"></a></h1>
+<p>Control hardware through ASTRA using automation headers, debug probes, and power measurement.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<section id="hardware-control-features">
+<h3>Hardware Control Features<a class="headerlink" href="#hardware-control-features" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Automation Headers</strong> - Control DUT power and boot modes</p></li>
+<li><p><strong>OpenOCD Debug Probes</strong> - Manage JTAG/SWD connections</p></li>
+<li><p><strong>Power Measurement</strong> - Monitor device power consumption</p></li>
+<li><p><strong>GDB Server</strong> - Remote debugging support</p></li>
+<li><p><strong>Multiple Boards</strong> - Control multiple devices on one bench</p></li>
+</ul>
+</section>
+</section>
+<section id="automation-header-basics">
+<h2>Automation Header Basics<a class="headerlink" href="#automation-header-basics" title="Link to this heading"></a></h2>
+<section id="setup-automation-header">
+<h3>Setup Automation Header<a class="headerlink" href="#setup-automation-header" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.automation_header.automation_header.AutomationHeader
+
+*** Test Cases ***
+Setup Device Control
+    Set Dut    device1
+    Log    Automation header configured for device1
+</pre></div>
+</div>
+</section>
+</section>
+<section id="power-control">
+<h2>Power Control<a class="headerlink" href="#power-control" title="Link to this heading"></a></h2>
+<section id="measure-power">
+<h3>Measure Power<a class="headerlink" href="#measure-power" title="Link to this heading"></a></h3>
+<p>Monitor device power consumption:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Measure Device Power
+    Set Dut    device1
+    ${power}=    Measure Power
+    Log    Device power: ${power}
+</pre></div>
+</div>
+</section>
+<section id="boot-mode-control">
+<h3>Boot Mode Control<a class="headerlink" href="#boot-mode-control" title="Link to this heading"></a></h3>
+<p>Set device boot mode:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Boot Mode Configuration
+    Set Dut    device1
+    Set Boot Mode    uart_bootloader
+</pre></div>
+</div>
+</section>
+</section>
+<section id="openocd-integration">
+<h2>OpenOCD Integration<a class="headerlink" href="#openocd-integration" title="Link to this heading"></a></h2>
+<section id="debug-probe-setup">
+<h3>Debug Probe Setup<a class="headerlink" href="#debug-probe-setup" title="Link to this heading"></a></h3>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.openocd.openocd_interface.OpenOCD
+
+*** Test Cases ***
+Setup Debug Probe
+    Set Openocd Config    /path/to/openocd.cfg
+    Start Gdb Server    port=3333
+    Log    GDB server ready on port 3333
+    Stop Gdb Server
+</pre></div>
+</div>
+</section>
+<section id="program-device">
+<h3>Program Device<a class="headerlink" href="#program-device" title="Link to this heading"></a></h3>
+<p>Program firmware via OpenOCD:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Test Cases ***
+Program Firmware
+    Set Openocd Config    openocd.cfg
+    # Run OpenOCD commands to program device
+</pre></div>
+</div>
+</section>
+</section>
+<section id="multiple-boards">
+<h2>Multiple Boards<a class="headerlink" href="#multiple-boards" title="Link to this heading"></a></h2>
+<section id="control-multiple-devices">
+<h3>Control Multiple Devices<a class="headerlink" href="#control-multiple-devices" title="Link to this heading"></a></h3>
+<p>Each board uses a unique adapter serial:</p>
+<div class="highlight-robot notranslate"><div class="highlight"><pre><span></span>*** Settings ***
+Library    astra.openocd.openocd_interface.OpenOCD    AS    board_a
+Library    astra.openocd.openocd_interface.OpenOCD    AS    board_b
+
+*** Test Cases ***
+Test Multiple Boards
+    board_a.Set Openocd Config    openocd.cfg    adapter_serial=MG000321
+    board_b.Set Openocd Config    openocd.cfg    adapter_serial=MG000322
+    board_a.Start Gdb Server
+    board_b.Start Gdb Server
+    Log    Both GDB servers running
+</pre></div>
+</div>
+</section>
+</section>
+<section id="best-practices">
+<h2>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Set Automation Header</strong> - Configure before tests</p></li>
+<li><p><strong>Clean Up Resources</strong> - Stop GDB servers after tests</p></li>
+<li><p><strong>Timeout Management</strong> - Set appropriate timeouts for operations</p></li>
+<li><p><strong>Multi-Device</strong> - Use aliases for multiple boards</p></li>
+<li><p><strong>Error Recovery</strong> - Handle probe disconnections</p></li>
+</ol>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../api/automation_header.html"><span class="doc">Automation Header</span></a> - Automation header API</p></li>
+<li><p><a class="reference internal" href="uart_communication.html"><span class="doc">UART Communication</span></a> - UART over serial</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="network_testing.html" class="btn btn-neutral float-left" title="Network Testing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="reporting.html" class="btn btn-neutral float-right" title="Reporting" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024 Texas Instruments Incorporated - https://www.ti.com.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
