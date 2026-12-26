@@ -1,12 +1,10 @@
 import json
 import requests
+import os
 import os.path
 import sys
-from typing import Dict, Any, Optional, List, Union
-import re
 import copy
 from typing import Dict, Any, Optional, List, Union, Tuple
-
 
 from robot.api.deco import library, keyword
 from robot.api.interfaces import ListenerV3
@@ -14,22 +12,27 @@ from robot.result.model import TestSuite
 from robot.api import logger
 
 @library(listener='SELF')
-class KpiTemplateManager:
+class KpiTemplateManager(ListenerV3):
     """
-    A Robot Framework library for updating TI Matrix KPI JSON templates and pushing to the TI Matrix API.
+    A Robot Framework library for updating KPI JSON data files and sending them to a dashboard (KPI server) over REST.
     This library loads a standard KPI template JSON file from the current directory,
     allows updates to specific fields and KPI data entries, and provides methods to
-    save and push the data to the TI Matrix API endpoint.
+    save and send the data to the dashboard endpoint. The server keeps each
+    run, so KPI values can be compared across revisions.
+    
+    The endpoint is not built in: set it with ``Set API Endpoint`` or the
+    environment variable ``ASTRA_KPI_ENDPOINT``.
     
     = Example Usage =
-    | Library    | KpiTemplateManager |
+    | Library    | astra.utils.kpi_dashboard_publisher.KpiTemplateManager |
     | Set Template File | kpi_template.json |
     | Update Metadata | release_version=11_01_16_14 | jenkins_build_no=${33} |
     | Update KPI Value | SYSTEST-9 | 2.55 |
-    | Push To TI Matrix |
+    | Set API Endpoint | http://dashboard.example.com/api/upload_kpi_data |
+    | Send Test Data To Dashboard |
     """
     
-    TI_MATRIX_API_ENDPOINT = "http://eptf-tii-059.dhcp.ti.com:7000/api/upload_kpi_data"
+    ENDPOINT_ENV_VARIABLE = "ASTRA_KPI_ENDPOINT"
     
     def __init__(self):
         """
@@ -37,11 +40,10 @@ class KpiTemplateManager:
         """
         self.template_filename = None
         self.template_file_path = None
-        self.api_endpoint = self.TI_MATRIX_API_ENDPOINT
+        self.api_endpoint = ""
         self.headers = {"Content-Type": "application/json"}
         self.template = {}
         logger.info(f"Initialized KpiTemplateManager")
-        logger.info(f"Default API endpoint set to: {self.api_endpoint}")
         
     @keyword("Set Template File")
     def set_template_file(self, template_filename: str) -> Dict[str, Any]:
@@ -657,21 +659,32 @@ class KpiTemplateManager:
         return removed_count
     
         
-    @keyword("Push To TI Matrix")
-    def push_to_ti_matrix(self, method: str = "POST") -> Dict[str, Any]:
+    @keyword("Send Test Data To Dashboard")
+    def send_test_data_to_dashboard(self, method: str = "POST") -> Dict[str, Any]:
         """
-        Push the updated template to the TI Matrix API endpoint.
+        Send the KPI data to the dashboard endpoint.
+        
+        The endpoint is the one set with ``Set API Endpoint``, or else the
+        environment variable ``ASTRA_KPI_ENDPOINT``. With neither, this raises
+        ``ValueError``.
         
         Args:
-            method: HTTP method to use (POST, PUT, etc.)
+            method: HTTP method to use (POST, PUT or PATCH)
         Returns:
             Dictionary with API response details
             
         Example:
-            | ${response}= | Push To TI Matrix |      | # Use default POST method |
-            | ${response}= | Push To TI Matrix | PUT  | # Use PUT method |
+            | ${response}= | Send Test Data To Dashboard |      | # Use default POST method |
+            | ${response}= | Send Test Data To Dashboard | PUT  | # Use PUT method |
         """
-        logger.info(f"Pushing template data to TI Matrix API: {self.api_endpoint} using {method} method")
+        if not self.api_endpoint:
+            self.api_endpoint = os.environ.get(self.ENDPOINT_ENV_VARIABLE, "")
+        if not self.api_endpoint:
+            error_msg = (f"No dashboard endpoint set. Use 'Set API Endpoint' or set the "
+                         f"environment variable {self.ENDPOINT_ENV_VARIABLE}.")
+            logger.error(error_msg)
+            raise ValueError(error_msg)
+        logger.info(f"Sending KPI data to dashboard: {self.api_endpoint} using {method} method")
         try:
             # Choose the appropriate request method
             if method.upper() == "POST":
@@ -706,7 +719,7 @@ class KpiTemplateManager:
                 "response": response.json() if response.text else None,
                 "success": True
             }
-            logger.info(f"TI Matrix API request successful with status code: {response.status_code}")
+            logger.info(f"Dashboard request successful with status code: {response.status_code}")
             logger.debug(f"API response: {json.dumps(result['response'], indent=2) if result['response'] else 'No content'}")
             return result
             
@@ -723,7 +736,7 @@ class KpiTemplateManager:
                 if allowed_methods:
                     logger.info(f"Server indicates these methods are allowed: {allowed_methods}")
             else:
-                logger.error(f"TI Matrix API request failed: {error_message}")
+                logger.error(f"Dashboard request failed: {error_message}")
                 
             if hasattr(e, 'response') and hasattr(e.response, 'text'):
                 logger.debug(f"Error response content: {e.response.text}")
@@ -738,7 +751,7 @@ class KpiTemplateManager:
         except requests.exceptions.RequestException as e:
             error_message = str(e)
             status_code = getattr(e.response, 'status_code', None) if hasattr(e, 'response') else None
-            logger.error(f"TI Matrix API request failed: {error_message}")
+            logger.error(f"Dashboard request failed: {error_message}")
             
             if status_code:
                 logger.error(f"Status code: {status_code}")
@@ -752,10 +765,15 @@ class KpiTemplateManager:
                 "success": False
             }
             
+    @keyword("Push To TI Matrix")
+    def push_to_ti_matrix(self, method: str = "POST") -> Dict[str, Any]:
+        """*DEPRECATED* Old name of ``Send Test Data To Dashboard``, kept so existing suites keep working."""
+        return self.send_test_data_to_dashboard(method)
+
     @keyword("Update And Push KPI Value")
     def update_and_push_kpi_value(self, test_case_id: str, value: float, text: Optional[str] = None, method: str = "POST") -> Dict[str, Any]:
         """
-        Update a KPI value in the template and push to the TI Matrix API in one operation.
+        Update a KPI value in the template and send to the dashboard in one operation.
         
         Args:
             test_case_id: The test case ID to match
@@ -778,7 +796,7 @@ class KpiTemplateManager:
             logger.error(error_msg)
             return {"success": False, "error": error_msg}
             
-        return self.push_to_ti_matrix(method)
+        return self.send_test_data_to_dashboard(method)
         
     @keyword("Get Template")
     def get_template(self) -> Dict[str, Any]:
@@ -1010,3 +1028,192 @@ class KpiTemplateManager:
                 visibility = "visible" if entry.get("visibility", False) else "hidden"
                 logger.info(f"Entry {i+1}: {test_id}-{text} = {value} {unit} ({visibility})")
                 
+
+
+if __name__ == '__main__':
+    # Verification of the KpiTemplateManager keywords. Templates are written to
+    # a temporary directory and "Send Test Data To Dashboard" posts to a throwaway local
+    # HTTP server, so nothing leaves this machine.
+    # Run with:  python3 kpi_dashboard_publisher.py
+    import http.server
+    import tempfile
+    import threading
+
+    received = []
+
+    class Receiver(http.server.BaseHTTPRequestHandler):
+        """Records each request body and answers with JSON."""
+
+        def _answer(self):
+            length = int(self.headers.get("Content-Length", 0))
+            received.append((self.command, self.rfile.read(length).decode("utf-8")))
+            status = 405 if self.path.endswith("/refuse") else 200
+            body = json.dumps({"stored": True}).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        do_POST = do_PUT = do_PATCH = _answer
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Receiver)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    endpoint = f"http://127.0.0.1:{server.server_address[1]}/upload"
+
+    work_dir = tempfile.mkdtemp()
+    previous_directory = os.getcwd()
+    os.chdir(work_dir)
+    template = {
+        "release_version": "1.0", "jenkins_build_no": "1",
+        "kpi_data": [
+            {"test_case_id": "KPI-1", "text": "Exec Time", "value": 1.0, "app_name": "app_a"},
+            {"test_case_id": "KPI-1", "text": "Memory", "value": 2.0, "app_name": "app_b"},
+            {"test_case_id": "KPI-2", "text": "Exec Time", "value": 3.0, "app_name": "app_a"},
+            {"test_case_id": "KPI-6", "text": "Boot of LoginApp", "value": 4.0, "app_name": "app_d"}]}
+    with open("kpi.json", "w", encoding="utf-8") as template_file:
+        json.dump(template, template_file)
+
+    kpi = KpiTemplateManager()
+    assert isinstance(kpi, ListenerV3)
+    assert kpi.api_endpoint == ""
+    print("[PASS] KpiTemplateManager is a listener and starts with no endpoint")
+    os.environ.pop("ASTRA_KPI_ENDPOINT", None)
+    try:
+        kpi.send_test_data_to_dashboard()
+        raise RuntimeError("expected ValueError without an endpoint")
+    except ValueError as err:
+        assert "ASTRA_KPI_ENDPOINT" in str(err) and "Set API Endpoint" in str(err)
+    print("[PASS] sending without an endpoint raises a clear error")
+    os.environ["ASTRA_KPI_ENDPOINT"] = endpoint
+    assert KpiTemplateManager().set_template_data(dict(template)) is None
+    from_env = KpiTemplateManager()
+    from_env.set_template_data(dict(template))
+    assert from_env.send_test_data_to_dashboard()["success"] is True and from_env.api_endpoint == endpoint
+    del os.environ["ASTRA_KPI_ENDPOINT"]
+    print("[PASS] the endpoint can come from ASTRA_KPI_ENDPOINT")
+
+    # Set Template File
+    result = kpi.set_template_file("kpi.json")
+    assert result["success"] and result["entries"] == 4 and result["test_case_ids"] == ["KPI-1", "KPI-2", "KPI-6"]
+    print("[PASS] Set Template File loads the template and reports its entries")
+    assert KpiTemplateManager().set_template_file("missing.json")["success"] is False
+    print("[PASS] Set Template File reports a missing file")
+
+    # Get Template / Set Template Data / Validate Template / Inspect Template
+    assert kpi.get_template()["release_version"] == "1.0"
+    print("[PASS] Get Template returns the loaded template")
+    assert kpi.validate_template() is not None
+    kpi.inspect_template()
+    print("[PASS] Validate Template and Inspect Template run")
+
+    # Update Metadata
+    kpi.update_metadata(release_version="2.0", jenkins_build_no="7")
+    assert kpi.template["release_version"] == "2.0" and kpi.template["jenkins_build_no"] == "7"
+    print("[PASS] Update Metadata changes the metadata fields")
+
+    # Find KPI Entry / Get KPI Entries / Find Test Case IDs / Print KPI Entries
+    assert kpi.find_kpi_entry("KPI-1", "Memory")["value"] == 2.0
+    assert kpi.find_kpi_entry("KPI-9") is None
+    print("[PASS] Find KPI Entry finds an entry or returns None")
+    assert len(kpi.get_kpi_entries()) == 4 and len(kpi.get_kpi_entries("KPI-1")) == 2
+    print("[PASS] Get KPI Entries returns all entries or those of one test case")
+    assert kpi.find_test_case_ids() == ["KPI-1", "KPI-2", "KPI-6"]
+    assert kpi.find_test_case_ids("KPI-2") == ["KPI-2"]
+    kpi.print_kpi_entries()
+    kpi.print_kpi_entries("KPI-1", True)
+    print("[PASS] Find Test Case IDs and Print KPI Entries work")
+
+    # Update KPI Value / Update KPI Metadata / Update KPI Text / Update KPI Text For App
+    assert kpi.update_kpi_value("KPI-1", 9.5, "Exec Time")["success"] is True
+    assert kpi.find_kpi_entry("KPI-1", "Exec Time")["value"] == 9.5
+    assert kpi.update_kpi_value("KPI-9", 1.0)["success"] is False
+    print("[PASS] Update KPI Value updates a matching entry and reports a missing one")
+    assert kpi.update_kpi_metadata("KPI-2", "Exec Time", app_name="app_z")["success"] is True
+    assert kpi.find_kpi_entry("KPI-2", "Exec Time")["app_name"] == "app_z"
+    print("[PASS] Update KPI Metadata changes fields of one entry")
+    assert kpi.update_kpi_text("KPI-1", "Memory", "Memory Peak") is True
+    assert kpi.update_kpi_text("KPI-1", "no such text", "x") is False
+    print("[PASS] Update KPI Text renames the text of an entry")
+    assert kpi.update_kpi_text_for_app("LoginApp", "AuthModule") == 1
+    assert kpi.find_kpi_entry("KPI-6", "Boot of AuthModule") is not None
+    assert kpi.update_kpi_text_for_app("NoSuchApp", "x") == 0
+    print("[PASS] Update KPI Text For App replaces the app name inside the text field")
+
+    # Update KPI Test Case ID / Add KPI Entry / Remove ...
+    assert kpi.update_kpi_test_case_id("KPI-2", "KPI-3", "Exec Time") is True
+    assert kpi.find_kpi_entry("KPI-3", "Exec Time") is not None
+    print("[PASS] Update KPI Test Case ID changes the id")
+    kpi.add_kpi_entry({"test_case_id": "KPI-4", "text": "New", "value": 4.0, "app_name": "app_c"})
+    kpi.add_kpi_entry(json.dumps({"test_case_id": "KPI-5", "text": "FromJson", "value": 5.0,
+                                  "app_name": "app_c"}))
+    assert len(kpi.get_kpi_entries()) == 6
+    print("[PASS] Add KPI Entry adds an entry from a dictionary or a JSON string")
+    assert kpi.remove_kpi_entry("KPI-5", "FromJson") is True
+    assert kpi.remove_kpi_entry("KPI-5", "FromJson") is False
+    print("[PASS] Remove KPI Entry removes one entry")
+    assert kpi.remove_kpi_entries_by_test_case("KPI-4") == 1
+    print("[PASS] Remove KPI Entries By Test Case removes the entries of a test case")
+    assert kpi.remove_kpi_entries_by_app_name("AuthModule") == 1
+    assert kpi.remove_kpi_entries_by_app_name("AuthModule") == 0
+    print("[PASS] Remove KPI Entries By App Name removes the entries whose text names the application")
+
+    # Set Template Data / Save Template
+    kpi.set_template_data(json.dumps(template))
+    assert len(kpi.get_kpi_entries()) == 4
+    kpi.set_template_data(template)
+    assert kpi.save_template("saved.json") is True
+    with open("saved.json", encoding="utf-8") as saved:
+        assert len(json.load(saved)["kpi_data"]) == 4
+    print("[PASS] Set Template Data and Save Template round trip")
+
+    # Set API Endpoint / Set API Headers / Send Test Data To Dashboard
+    kpi.set_api_endpoint(endpoint)
+    assert kpi.api_endpoint == endpoint
+    kpi.set_api_headers({"Content-Type": "application/json", "X-Test": "1"})
+    assert kpi.headers["X-Test"] == "1"
+    kpi.set_api_headers(json.dumps({"Content-Type": "application/json"}))
+    assert kpi.headers == {"Content-Type": "application/json"}
+    print("[PASS] Set API Endpoint and Set API Headers store their values")
+    response = kpi.send_test_data_to_dashboard()
+    assert response["success"] is True and response["status_code"] == 200
+    assert received[-1][0] == "POST" and len(json.loads(received[-1][1])["kpi_data"]) == 4
+    print("[PASS] Send Test Data To Dashboard posts the template to the endpoint")
+    assert kpi.send_test_data_to_dashboard("put")["success"] and received[-1][0] == "PUT"
+    assert kpi.send_test_data_to_dashboard("PATCH")["success"] and received[-1][0] == "PATCH"
+    print("[PASS] Send Test Data To Dashboard supports PUT and PATCH")
+    assert kpi.send_test_data_to_dashboard("DELETE")["success"] is False
+    print("[PASS] Send Test Data To Dashboard rejects an unsupported method")
+    kpi.set_api_endpoint(endpoint + "/refuse")
+    refused = kpi.send_test_data_to_dashboard()
+    assert refused["success"] is False and refused["status_code"] == 405
+    print("[PASS] Send Test Data To Dashboard reports a 405 response")
+    kpi.set_api_endpoint("http://127.0.0.1:9/none")
+    assert kpi.send_test_data_to_dashboard()["success"] is False
+    print("[PASS] Send Test Data To Dashboard reports a connection failure")
+    kpi.set_api_endpoint(endpoint)
+    assert kpi.push_to_ti_matrix("PUT")["success"] and received[-1][0] == "PUT"
+    print("[PASS] the old Push To TI Matrix name still sends")
+    kpi.set_api_endpoint(endpoint)
+    pushed = kpi.update_and_push_kpi_value("KPI-1", 42.0, "Exec Time")
+    assert pushed["success"] is True
+    assert [e for e in json.loads(received[-1][1])["kpi_data"] if e["value"] == 42.0]
+    assert kpi.update_and_push_kpi_value("KPI-9", 1.0)["success"] is False
+    print("[PASS] Update And Push KPI Value updates then pushes, and reports a missing entry")
+
+    # Robot Framework exposes every keyword without library errors
+    from robot.libdocpkg import LibraryDocumentation
+    robot_names = {kw.name for kw in LibraryDocumentation(
+        "astra.utils.kpi_dashboard_publisher.KpiTemplateManager").keywords}
+    assert len(robot_names) == 25, sorted(robot_names)
+    assert {"Set Template File", "Send Test Data To Dashboard", "Push To TI Matrix", "Update And Push KPI Value",
+            "Set API Endpoint"} <= robot_names
+    print("[PASS] Robot Framework exposes all 25 KPI keywords (the old Push To TI Matrix included)")
+
+    server.shutdown()
+    server.server_close()
+    os.chdir(previous_directory)
+    print("\nAll KpiTemplateManager checks passed")

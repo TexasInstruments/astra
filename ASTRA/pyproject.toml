@@ -1,64 +1,80 @@
 [build-system]
-requires = ["setuptools>=59.6.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name =  "astra"
-version = "2.0.0"
+name = "astra"
+version = "3.0.1"
 description = "ASTRA Framework for Testing"
-
-license = {file = "LICENSE"}
 readme = "README.md"
-
-keywords = ["astra", "testing", "development","CI/CD pipeline"]
+license-files = ["LICENSE"]
+keywords = ["astra", "testing", "development", "CI/CD pipeline"]
+requires-python = ">=3.10"
 
 authors = [
     {name = "Prudhvi Veeramachaneni", email = "prudhvi@ti.com"},
     {name = "Kartik Shekhar Sahasrabudhe", email = "kartik@ti.com"},
     {name = "Siddhart Bhat", email = "s-bhat1@ti.com"},
     {name = "Sadik", email = "s-sadik@ti.com"},
-    {name = "Jeevan Kumar Sahu", email = "j-sahu@ti.com"}
+    {name = "Jeevan Kumar Sahu", email = "j-sahu@ti.com"},
+    {name = "Kalaivani Kalimuthu", email = "kalaivani.kalimuthu@ti.com"},
+    {name = "Yogesh Hegde", email = "y-hegde@ti.com"}
 ]
 
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Intended Audience :: Deveopers",
-    "Topics ::  Software Testing    ::  Testing Automation",
-    "Programming Language :: Python :: 3.10"
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Testing",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14"
 ]
 
-requires-python = ">=3.10"
-
+# Core: what the UART, west, OpenOCD, network and utility keyword libraries need.
 dependencies = [
-    'wxPython>=4.2.1,<=4.2.4',
-    'robotframework==7.3.2',
-    'robotframework-ride==2.2',
-    'numpy==2.2.6',
-    'opencv_python>=4.12.0.88',
+    'robotframework>=7.3.2,<8',
+    'pyserial>=3.5',
+    'pexpect>=4.9.0',
     'xmodem>=0.4.7',
-    'requests>=2.32.5',
-    'python-dotenv>=1.0.1',
-    'pyserial >=3.5',
-    'jira >=3.8.0',
-    'pexpect >=4.9.0',
-    'robotframework-dependencylibrary >=4.0.1',
-    'robotframework-sshlibrary >=3.8.0',
-    'PyYAML >=6.0.1',
-    'py4j>=0.10.9.7'
+    'py4j>=0.10.9.7',
+    'requests>=2.32.5'
+]
+
+[project.optional-dependencies]
+# Histogram plots and Excel reports (utils.histogram_library, utils.excel_reporter)
+reports = [
+    'numpy>=2.2.6',
+    'matplotlib>=3.8',
+    'openpyxl'
+]
+# Audio measurement (audio_processing, external_devices.octacapture)
+audio = [
+    'astra[reports]',
+    'scipy',
+    'sounddevice'
+]
+# Image comparison (image_comparator)
+vision = [
+    'numpy>=2.2.6',
+    'opencv-python>=4.12.0.88'
+]
+# Saleae logic analyzer (external_devices.saleae)
+saleae = [
+    'logic2-automation>=1.0.7'
 ]
 
 [project.scripts]
 astra = "astra.run_scripts.astra:main"
-sample = "astra.run_scripts.astra_sample_download:main"
 
-
-[options]
-include_package_data = ["True"]
+[project.urls]
+Homepage = "https://github.com/TexasInstruments/astra"
+Source = "https://github.com/TexasInstruments/astra"
+Issues = "https://github.com/TexasInstruments/astra/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["*"]
-exclude = []
 
 [tool.setuptools.package-data]
-astra = ["**/*.json","**/*.jar", "**/*.class","**/*.java"]
+astra = ["**/*.json", "**/*.jar", "**/*.class", "**/*.java"]

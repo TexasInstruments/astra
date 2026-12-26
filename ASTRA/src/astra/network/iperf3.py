@@ -20,6 +20,7 @@ To get started quickly see the :ref:`examples` page.
 
 from ctypes import util, cdll, c_char_p, c_int, c_char, c_void_p, c_uint64
 import os
+import sys
 import select
 import json
 import threading
@@ -100,7 +101,12 @@ class IPerf3(object):
             lib_name = util.find_library('libiperf')
             if lib_name is None:
                 # If we still couldn't find it lets try the manual approach
-                lib_name = 'libiperf.so.0'
+                if sys.platform == 'win32':
+                    lib_name = 'libiperf.dll'
+                elif sys.platform == 'darwin':
+                    lib_name = 'libiperf.dylib'
+                else:
+                    lib_name = 'libiperf.so.0'
 
         try:
             self.lib = cdll.LoadLibrary(lib_name)
@@ -882,3 +888,44 @@ class TestResult(object):
     def __repr__(self):
         """Print the result as received from iperf3"""
         return self.text
+
+
+if __name__ == '__main__':
+    # Check of the libiperf name chosen per platform, with the loader replaced,
+    # so no iperf3 library is needed.
+    import sys as _sys
+    import ctypes as _ctypes
+
+    tried = []
+
+    class _Stop(Exception):
+        pass
+
+    def _fake_load(name):
+        tried.append(name)
+        raise OSError("not installed")
+
+    _real_load, _real_find, _real_platform = _ctypes.cdll.LoadLibrary, util.find_library, _sys.platform
+    try:
+        _ctypes.cdll.LoadLibrary = _fake_load
+        globals()['util'].find_library = lambda name: None
+        for platform, expected in (("win32", "libiperf.dll"), ("darwin", "libiperf.dylib"),
+                                   ("linux", "libiperf.so.0")):
+            _sys.platform = platform
+            tried.clear()
+            try:
+                IPerf3("c")
+            except OSError as err:
+                assert expected in str(err), (platform, err)
+            assert tried == [expected], (platform, tried)
+            print(f"[PASS] libiperf is looked up as {expected} on {platform}")
+        tried.clear()
+        try:
+            IPerf3("c", lib_name="/custom/libiperf.so")
+        except OSError:
+            pass
+        assert tried == ["/custom/libiperf.so"]
+        print("[PASS] an explicit lib_name is used as given")
+    finally:
+        _ctypes.cdll.LoadLibrary, util.find_library, _sys.platform = _real_load, _real_find, _real_platform
+    print("\nAll iperf3 library name checks passed")

@@ -2,7 +2,7 @@
 
 ASTRA(**A**utomated **S**ystem **T**est **R**obot **A**pplication) is an automation framework designed to elevate you testing processes and offer unprecedented efficiency and accuracy at your workbench.
 
-Astra makes use of the highly extensible [Robot Framework](https://robotframework.org/) and [RIDE](https://github.com/robotframework/RIDE) and a *rich ecosystem of libraries and keywords* in order to run.
+Astra makes use of the highly extensible [Robot Framework](https://robotframework.org/) and a *rich ecosystem of libraries and keywords* in order to run. Test cases can be written in [VS Code](https://code.visualstudio.com/) with a Robot Framework extension (see *Extras* below). [RIDE](https://github.com/robotframework/RIDE), a graphical test script editor, is optional and is not installed with ASTRA.
 
 
 ### Key Advantages 
@@ -84,7 +84,7 @@ This ensures that all the dependent packages of astra do not tamper with pre-ins
 
 > **NOTE:** Ensure that this is done inside an activated virtual environment if one was used initially.
 
-Launch the astra GUI by typing `astra` in your terminal. 
+Open your test suite folder in VS Code by typing `astra` in your terminal (or `astra <path>`). This needs the `code` command from VS Code on your PATH and a Robot Framework extension, see *Extras* below. 
 
 To download some sample test cases, type `sample` in your terminal. 
 
@@ -296,6 +296,9 @@ VS Marketplace Link: [Robot Framework Language Server](https://marketplace.visua
 > **NOTE:**  
 > Only install one of the above extension.  
 > **DO NOT INSTALL BOTH**
+
+> RobotCode is the recommended one; `astra` suggests it when no Robot Framework extension is found:  
+> `code --install-extension d-biehl.robotcode`
 
 
 ### Test Suites

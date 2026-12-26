@@ -30,7 +30,7 @@ class DSS:
             java_class_path (str): Java classpath which must contain DSS jar files
         
         Usage:
-            JAVA CONFIGURE    /home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java    /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/
+            JAVA CONFIGURE    /path/to/ti/ccs1271/ccs/eclipse/jre/bin/java    /path/to/.local/share/py4j/py4j0.10.9.7.jar:/path/to/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/path/to/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/path/to/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/path/to/Desktop/dss_test/
         """
         self.mcpitf_ccs_jre_path = java_path
         self.mcpitf_classpath = java_class_path
@@ -254,7 +254,7 @@ class DSS:
             append (bool): A flag indicating if the data should be appended to the file, if it already exists
 
         Usage:
-        SAVE DATA   0x0000000080001588    0    /home/platsw/Desktop/datasave.dat    64    False
+        SAVE DATA   0x0000000080001588    0    /path/to/Desktop/datasave.dat    64    False
 
         """
         #!io_format argument is hardcoded as 1, 64 bit Hex, TI style
@@ -406,16 +406,13 @@ class DSS:
         self.debugger_object = None
         self.debug_session_object = None
 
-    # def __del__(self):
-        # self.dss_execute_obj.shutdown(self.debug_session_object, self.debugger_object)
-
     # * ---------PRIVATE METHODS
 
     def _start_python_gatewayserver(self):
         print("*INFO* Attempting to start PythonGatewayServer")
         gateway_status = self.dss_execute_obj.start_gateway(
             self.gateway_port_number, self.mcpitf_ccs_jre_path, self.mcpitf_classpath)
-        if (gateway_status == 50):
+        if gateway_status == dss_interface.ERR_CRITICAL_ERROR:
             raise AssertionError(
                 "*ERROR*Error while starting PythonGatewayServer! Verify that you $CLASSPATH is correct")
 
@@ -423,8 +420,8 @@ class DSS:
         print("*INFO* Attempting to create the debugger")
         self.debugger_object = self.dss_execute_obj.create_debugger(
             int(timeout))
-        if (self.debugger_object is None):
-            raise Exception(
+        if self.debugger_object is None:
+            raise AssertionError(
                 "*ERROR* Error while creating the debugger object")
 
     def _configure_debugger(self, debugger_object, ccxml):
@@ -439,7 +436,7 @@ class DSS:
                 "*INFO* Attempting to start a fresh debug session with the created debugger")
             debug_session_object = self.debugger_object.openSession(
                 session)
-            print(f"*INFO* Debug session object : {self.debug_session_object}")
+            print(f"*INFO* Debug session object : {debug_session_object}")
             return debug_session_object
         except Exception as e:
             raise AssertionError("""*ERROR* Error while creating a debugging session with the debugging object.
@@ -489,3 +486,71 @@ class DSS:
 # To debug a given target, the debugger must be configured using configure
 # and then scripting sessions to one or more of the cores on the configured target
 # can be opened with openSession.
+
+
+if __name__ == '__main__':
+    # Verification of the DSS library without a Java gateway or a debug probe.
+    # The gateway object is replaced by a stand-in; the keywords that need a
+    # real debug session are only checked for being exposed to Robot Framework.
+    # Run with:  python3 dss.py
+    from robot.libdocpkg import LibraryDocumentation
+
+    dss = DSS()
+    assert dss.gateway_port_number is None and dss.debugger_object is None
+    print("[PASS] a new DSS has no gateway, debugger or session")
+
+    # JAVA CONFIGURE stores the Java paths
+    dss.java_configure("/opt/java/bin", "/opt/lib/a.jar:/opt/lib/b.jar")
+    assert dss.mcpitf_ccs_jre_path == "/opt/java/bin"
+    assert dss.mcpitf_classpath == "/opt/lib/a.jar:/opt/lib/b.jar"
+    print("[PASS] JAVA CONFIGURE stores the Java paths")
+
+    class StubExecute:
+        """Stand-in for DSSExecuteTestcase."""
+
+        def __init__(self, gateway_status=0, debugger=object()):
+            self.gateway_status = gateway_status
+            self.debugger = debugger
+
+        def start_gateway(self, port, jre_path, classpath):
+            return self.gateway_status
+
+        def create_debugger(self, timeout):
+            return self.debugger
+
+    # _start_python_gatewayserver: the critical error code is reported
+    dss.dss_execute_obj = StubExecute(gateway_status=dss_interface.ERR_CRITICAL_ERROR)
+    dss.gateway_port_number = 51234
+    try:
+        dss._start_python_gatewayserver()
+        raise RuntimeError("expected AssertionError for a critical gateway error")
+    except AssertionError as err:
+        assert "PythonGatewayServer" in str(err), err
+    dss.dss_execute_obj = StubExecute(gateway_status=0)
+    dss._start_python_gatewayserver()
+    print("[PASS] the gateway start reports the critical error code and accepts success")
+
+    # _create_debugger_object: AssertionError when no debugger comes back
+    dss.dss_execute_obj = StubExecute(debugger=None)
+    try:
+        dss._create_debugger_object(30)
+        raise RuntimeError("expected AssertionError when no debugger is created")
+    except AssertionError as err:
+        assert "creating the debugger" in str(err), err
+    dss.dss_execute_obj = StubExecute()
+    dss._create_debugger_object(30)
+    assert dss.debugger_object is not None
+    print("[PASS] debugger creation raises AssertionError when no debugger comes back")
+
+    # Robot Framework exposes every keyword, with no library errors
+    documentation = LibraryDocumentation("astra.ccs_dss.dss.DSS")
+    names = {keyword_doc.name for keyword_doc in documentation.keywords}
+    assert len(names) == 15, sorted(names)
+    assert {"JAVA CONFIGURE", "DEBUGGER CONFIGURE", "DEBUGGER CREATE", "DEBUGGER LOAD PROGRAM",
+            "RESET CORE", "DEBUGGER TERMINATE", "SET BREAKPOINT AT ADDRESS",
+            "SET BREAKPOINT AT SYMBOL", "RESUME", "SAVE DATA", "MEMORY FILL BLOCK",
+            "MEMORY FILL SECTION", "MEM READ UNSIGNED VALUES", "MEM READ SIGNED VALUES",
+            "MEM WRITE VALUE"} == names, sorted(names)
+    print("[PASS] Robot Framework exposes all 15 DSS keywords")
+
+    print("\nAll DSS checks passed")

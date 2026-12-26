@@ -7,6 +7,7 @@ import time
 import subprocess
 import traceback
 import random
+import socket
 from py4j.java_gateway import JavaGateway, GatewayParameters
 from robot.api.deco import library
 
@@ -14,38 +15,26 @@ RET_SUCCESS = 0  # Return value for Function Pass
 RET_FAIL = 1  # Return value for Function Fail
 ERR_CRITICAL_ERROR = 50  # Critical Error
 
-# MCPITF_CLASSPATH="/usr/local/share/py4j/py4j0.10.9.2.jar:/home/kalaivani/ti/ccs1250/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/kalaivani/ti/ccs1250/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/kalaivani/ti/ccs1250/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/kalaivani/jupyter/Kalai/"
-# MCPITF_CCS_JRE_PATH="/home/kalaivani/ti/ccs1250/ccs/eclipse/jre/bin"
-# XDCTOOLS_JAVA_HOME="/home/kalaivani/ti/ccs1250/ccs/eclipse/jre"
-
-#!BELOW VARIABLES ARE UNUSED, instead are set using the keyword JAVA CONFIGURE
-MCPITF_CLASSPATH = "/usr/local/staf/lib/JSTAF.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/usr/local/staf/lib/JSTAF.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar"
-MCPITF_CCS_JRE_PATH = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin"
-XDCTOOLS_JAVA_HOME = "/home/platsw/ti/ccs1271/ccs/eclipse/jre"
-
 
 def get_port_number():
-    """!
-     This function generates random port number which is not in use.
-     Range of port numbers will be between 50000 to 59999.
-     @param None
-     @return port_no : Port number which is not in use
-     @return error_codes.RET_FAIL : If not able to find it
+    """Find an available TCP port in the range 50000–59999.
+
+    Returns:
+        int: A port number that was free at the time of probing.
+    Raises:
+        RuntimeError: if no free port is found after 200 attempts.
     """
     min_port = 50000
     max_port = 60000
-    port_no = None
-    flag = False
-
-    while flag is False:
+    for _ in range(200):
         port_no = random.randrange(min_port, max_port)
-
-        ret_log = execute_subprocess_cmd("netstat -a")[1]
-
-        if str(port_no) not in ret_log:
-            flag = True
-
-    return port_no
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind(("127.0.0.1", port_no))
+                return port_no
+            except OSError:
+                continue
+    raise RuntimeError(f"Could not find a free port in range {min_port}-{max_port}")
 
 
 def execute_subprocess_cmd(cmd):
@@ -126,8 +115,8 @@ class DSSExecuteTestcase(object):
         # Start Py4J Gateway server
         # cmd = "\"%s/java\" -cp \"%s\" StartPythonGateway %s &" % (
             # MCPITF_CCS_JRE_PATH, MCPITF_CLASSPATH, str(port_no))
-        # cmd = "/home/platsw/ti/ccs1210/ccs/eclipse/jre/bin/java -cp /usr/local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/home/platsw/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/ti/stp/test_suites/ccs/dss/ StartPythonGateway " + str(port_no)
-        # cmd = "/home/platsw/ti/ccs1271/ccs/eclipse/jre/bin/java -cp  /home/platsw/.local/share/py4j/py4j0.10.9.7.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/home/platsw/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/home/platsw/Desktop/dss_test/ StartPythonGateway " + \
+        # cmd = "/path/to/ti/ccs1210/ccs/eclipse/jre/bin/java -cp /usr/local/share/py4j/py4j0.10.9.7.jar:/path/to/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/path/to/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/path/to/ti/ccs1210/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/path/to/ti/stp/test_suites/ccs/dss/ StartPythonGateway " + str(port_no)
+        # cmd = "/path/to/ti/ccs1271/ccs/eclipse/jre/bin/java -cp  /path/to/.local/share/py4j/py4j0.10.9.7.jar:/path/to/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.debug.engine_1.0.0.jar:/path/to/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/com.ti.ccstudio.scripting.environment_3.1.0.jar:/usr/local/staf/samples/demo/STAFDemo.jar:/path/to/ti/ccs1271/ccs/ccs_base/DebugServer/packages/ti/dss/java/dss.jar:/path/to/Desktop/dss_test/ StartPythonGateway " + \
             # str(port_no)
         cmd = f"{mcpitf_ccs_jre_path} -cp {mcpitf_classpath} StartPythonGateway {port_no}"
 
@@ -812,3 +801,62 @@ class DSSExecuteTestcase(object):
         # The below command kills all the StartPythonGateway java processes.
         # kill $(jps | grep StartPythonGateway | awk '{print $1}')
         # jps shows all running java processes
+
+
+if __name__ == '__main__':
+    # Verification of the helpers that need no Java gateway or debug probe.
+    # Run with:  python3 dss_interface.py
+    import socket as _socket
+
+    # get_port_number: in range, and free at the moment it is returned
+    for _ in range(20):
+        port = get_port_number()
+        assert 50000 <= port < 60000, port
+        with _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM) as probe:
+            probe.bind(("127.0.0.1", port))
+    print("[PASS] get_port_number returns free ports in 50000-59999")
+
+    # It skips a busy port: block the whole range in the random choice except one
+    held = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM)
+    held.bind(("127.0.0.1", 0))
+    held.listen()
+    busy_port = held.getsockname()[1]
+    real_randrange = random.randrange
+    choices = iter([busy_port, busy_port, 55555])
+    random.randrange = lambda low, high: next(choices)
+    try:
+        assert get_port_number() == 55555
+    finally:
+        random.randrange = real_randrange
+        held.close()
+    print("[PASS] get_port_number skips a port that is in use")
+
+    # It gives up with a clear error instead of looping forever
+    held = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM)
+    held.bind(("127.0.0.1", 0))
+    held.listen()
+    always_busy = held.getsockname()[1]
+    random.randrange = lambda low, high: always_busy
+    try:
+        get_port_number()
+        raise RuntimeError("expected RuntimeError when no port is free")
+    except RuntimeError as err:
+        assert "free port" in str(err), err
+    finally:
+        random.randrange = real_randrange
+        held.close()
+    print("[PASS] get_port_number raises RuntimeError after 200 attempts instead of looping")
+
+    # execute_subprocess_cmd returns the exit status and the output
+    assert execute_subprocess_cmd("echo hello") == (0, "hello")
+    status, output = execute_subprocess_cmd("exit 3")
+    assert status == 3
+    status, output = execute_subprocess_cmd("echo oops 1>&2; exit 1")
+    assert status == 1 and "oops" in output
+    print("[PASS] execute_subprocess_cmd returns the exit status and the output")
+
+    # The module constants the DSS keywords rely on
+    assert (RET_SUCCESS, RET_FAIL, ERR_CRITICAL_ERROR) == (0, 1, 50)
+    print("[PASS] the return-code constants are unchanged")
+
+    print("\nAll dss_interface checks passed")

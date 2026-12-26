@@ -105,8 +105,8 @@ class BenchConfig(Singleton):
                 self.bench_file_dictionary[key]=value
             return False
 
-        except Exception as e:
-            raise e
+        except Exception:
+            raise
 
 
     def update(self,key,value)-> any:
@@ -116,7 +116,7 @@ class BenchConfig(Singleton):
             key (str): Key value to update
             value (Any): Value to update
 
-        z
+        Returns:
             any: Boolean. True if value set else false
         """
         try:
@@ -191,7 +191,7 @@ class BenchConfig(Singleton):
         Returns:
             dict: Power control device connected to the Device Under Test    
         """
-        return self.bench_file_dictionary.get('dut_ctrl_params').get('dut_power_ctrl_device')
+        return (self.bench_file_dictionary.get('dut_ctrl_params') or {}).get('dut_power_ctrl_device')
 
     def get_dut_boot_mode_ctrl_device(self)->dict:
         """Boot mode control device information connected to the Device under Test
@@ -199,7 +199,7 @@ class BenchConfig(Singleton):
         Returns:
             dict: Boot Mode control device information
         """
-        return self.bench_file_dictionary.get('dut_ctrl_params').get('dut_boot_mode_ctrl_device')
+        return (self.bench_file_dictionary.get('dut_ctrl_params') or {}).get('dut_boot_mode_ctrl_device')
 
     def is_relay_connected(self)->dict:
         """Relay Connection status
@@ -207,7 +207,7 @@ class BenchConfig(Singleton):
         Returns:
             dict: If relay is connect to the device under test
         """
-        return self.bench_file_dictionary.get('dut_ctrl_params').get('is_relay_connected')
+        return (self.bench_file_dictionary.get('dut_ctrl_params') or {}).get('is_relay_connected')
 
     def is_auto_interface_connected(self)->dict:
         """Automation Header interface connection status
@@ -215,7 +215,7 @@ class BenchConfig(Singleton):
         Returns:
             dict: Automation header interface connection status
         """
-        return self.bench_file_dictionary.get('dut_ctrl_params').get('is_auto_interface_connected')
+        return (self.bench_file_dictionary.get('dut_ctrl_params') or {}).get('is_auto_interface_connected')
 
     #* ---------Protected Methods for the class
 
@@ -225,21 +225,125 @@ class BenchConfig(Singleton):
         Raises:
             e: _description_
         """
-        try:
-            with open(self.bench_file_path, 'rb') as file:
-                self.bench_file_dictionary = json.loads(file.read())
+        with open(self.bench_file_path, 'r', encoding='utf-8-sig') as file:
+            self.bench_file_dictionary = json.load(file)
 
-        except Exception as e:
-            raise e
-
-    def _set_bench_file_path(self,file_path:str=None):
+    def _set_bench_file_path(self, file_path: str = None):
         """Set the path to bench file for the particular Board
 
         Args:
             file_path (str, optional): Path to bench file. Defaults to None.
+
+        Raises:
+            RuntimeError: If no file path is given.
         """
         if file_path is None:
             raise RuntimeError("No bench file path given")
 
-        self.bench_file_path=file_path
+        self.bench_file_path = file_path
         self._parse_bench_file()
+
+
+if __name__ == '__main__':
+    # Verification of every BenchConfig keyword and method using temporary
+    # bench files. No hardware or project files are needed.
+    # Run with:  python3 bench_config.py
+    import os
+    import tempfile
+
+    work_dir = tempfile.mkdtemp()
+
+    def write_bench(name: str, text: str, encoding: str = "utf-8") -> str:
+        path = os.path.join(work_dir, name)
+        with open(path, "w", encoding=encoding) as bench_file:
+            bench_file.write(text)
+        return path
+
+    full_bench = write_bench("full.json", json.dumps({
+        "dut_uart_info": {"port": "/dev/ttyUSB0"},
+        "dut_ctrl_params": {
+            "dut_power_ctrl_device": {"name": "relay"},
+            "dut_boot_mode_ctrl_device": {"name": "automation_header"},
+            "is_relay_connected": True,
+            "is_auto_interface_connected": False}}))
+    bare_bench = write_bench("bare.json", json.dumps({"dut_uart_info": {"port": "x"}}))
+    bom_bench = write_bench("bom.json", json.dumps({"dut_uart_info": {"port": "bom"}}),
+                            encoding="utf-8-sig")
+
+    bench = BenchConfig()
+    assert BenchConfig() is bench
+    print("[PASS] BenchConfig is a singleton")
+
+    # Before a bench file is set
+    try:
+        str(bench)
+        raise RuntimeError("expected RuntimeError for an empty dictionary")
+    except RuntimeError:
+        print("[PASS] str() raises before a bench file is set")
+    try:
+        bench.set("key", "value")
+        raise RuntimeError("expected RuntimeError for a null bench file")
+    except RuntimeError:
+        print("[PASS] set() raises before a bench file is set")
+
+    # SET BENCH FILE PATH
+    try:
+        bench.set_bench_file_path()
+        raise RuntimeError("expected RuntimeError for no path")
+    except RuntimeError as err:
+        assert "No bench file path" in str(err)
+        print("[PASS] SET BENCH FILE PATH raises when no path is given")
+    try:
+        bench.set_bench_file_path(os.path.join(work_dir, "missing.json"))
+        raise RuntimeError("expected FileNotFoundError")
+    except FileNotFoundError:
+        print("[PASS] SET BENCH FILE PATH raises for a missing file")
+    write_bench("broken.json", "{not json")
+    try:
+        bench.set_bench_file_path(os.path.join(work_dir, "broken.json"))
+        raise RuntimeError("expected a JSON error")
+    except json.JSONDecodeError:
+        print("[PASS] SET BENCH FILE PATH raises for malformed JSON")
+    bench.set_bench_file_path(full_bench)
+    assert bench.bench_file_path == full_bench
+    assert bench.get_dut_uart_info() == {"port": "/dev/ttyUSB0"}
+    print("[PASS] SET BENCH FILE PATH loads the file")
+
+    # Getters with a full bench file
+    assert bench.get_dut_power_ctrl_device() == {"name": "relay"}
+    assert bench.get_dut_boot_mode_ctrl_device() == {"name": "automation_header"}
+    assert bench.is_relay_connected() is True
+    assert bench.is_auto_interface_connected() is False
+    print("[PASS] control-parameter getters return the bench values")
+
+    # get / set / update
+    assert bench.get("dut_uart_info") == {"port": "/dev/ttyUSB0"}
+    assert bench.get("absent") is None
+    try:
+        bench.get(None)
+        raise RuntimeError("expected RuntimeError for a None key")
+    except RuntimeError:
+        print("[PASS] get() returns None for an absent key and raises for a None key")
+    assert bench.set("new_key", 1) is True
+    assert bench.set("new_key", 2) is False and bench.get("new_key") == 1
+    assert bench.set("new_key", 3, force_update=True) is False and bench.get("new_key") == 3
+    print("[PASS] set() creates, keeps and force-updates keys")
+    assert bench.update("other", 5) is True and bench.get("other") == 5
+    print("[PASS] update() writes the key")
+    assert "dut_uart_info" in str(bench)
+    print("[PASS] str() prints the dictionary")
+
+    # A bench file without dut_ctrl_params returns None instead of crashing
+    bench.set_bench_file_path(bare_bench)
+    assert bench.get_dut_power_ctrl_device() is None
+    assert bench.get_dut_boot_mode_ctrl_device() is None
+    assert bench.is_relay_connected() is None
+    assert bench.is_auto_interface_connected() is None
+    print("[PASS] getters return None when dut_ctrl_params is missing")
+
+    # A bench file saved with a UTF-8 byte-order mark still loads
+    bench.set_bench_file_path(bom_bench)
+    assert bench.get_dut_uart_info() == {"port": "bom"}
+    print("[PASS] SET BENCH FILE PATH loads a file with a UTF-8 BOM")
+
+    print("\nAll BenchConfig checks passed")

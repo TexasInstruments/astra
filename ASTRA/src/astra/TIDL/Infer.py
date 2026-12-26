@@ -3,10 +3,14 @@ import time
 import tarfile
 import os
 import shutil
+import tempfile
 from pathlib import Path
 
 
 from robot.api import logger
+
+# Scratch log for the import tool's output; kept in the system temp dir.
+TIDL_IMPORT_LOG = os.path.join(tempfile.gettempdir(), 'tidl_import_avg_pool_ip.txt')
 
 
 
@@ -36,7 +40,7 @@ class TIDL_IMPORT(object):
         
         resultLog = None
         
-        with open('/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/tidl_import_avg_pool_ip.txt', 'w',encoding='UTF-8') as log:
+        with open(TIDL_IMPORT_LOG, 'w',encoding='UTF-8') as log:
             
             #importproc = subprocess.Popen(importcmd, shell=False, stderr=log, stdout=log)
             time.sleep(3)
@@ -50,7 +54,7 @@ class TIDL_IMPORT(object):
             else:
                 print(f" Return code: \t {importproc.returncode}")
             
-        with open('/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/tidl_import_avg_pool_ip.txt', 'r',encoding='UTF-8') as log:
+        with open(TIDL_IMPORT_LOG, 'r',encoding='UTF-8') as log:
             print("\n Inside file read")
             resultLog = log.read()
         
@@ -201,7 +205,7 @@ class TIDL_IMPORT(object):
     def set_pc_dsp_dot_out(self):
         
         self.pc_dsp_dot_out = self.c7x_base_path + 'arm-tidl/rt/out/PC/x86_64/LINUX/release/PC_dsp_test_dl_algo_host_rt.out'
-        # /home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/arm-tidl/rt/out/J721E/A72/LINUX/release/
+        # <TIDL_ROOT>/c7x-mma-tidl/arm-tidl/rt/out/J721E/A72/LINUX/release/
         if(os.path.exists(self.pc_dsp_dot_out)):
             print(f"\n\"PC_dsp_test_dl_algo_host_rt.out\" is found at \"{self.pc_dsp_dot_out}\"\n")
             print(f"\n\"pc_dsp_dot_out\" is set to \"{self.pc_dsp_dot_out}\"\n")
@@ -222,26 +226,28 @@ class TIDL_IMPORT(object):
         #subprocess.Popen()
         pass
         
-        #/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/arm-tidl/rt/out/PC/x86_64/LINUX/release = PC_dsp_test_dl_algo_host_rt.out
-        #/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/arm-tidl/rt/out/J721E/A72/LINUX/release = TI_DEVICE_armv8_test_dl_algo_host_rt.out
+        #<TIDL_ROOT>/c7x-mma-tidl/arm-tidl/rt/out/PC/x86_64/LINUX/release = PC_dsp_test_dl_algo_host_rt.out
+        #<TIDL_ROOT>/c7x-mma-tidl/arm-tidl/rt/out/J721E/A72/LINUX/release = TI_DEVICE_armv8_test_dl_algo_host_rt.out
         
         
 if __name__ == '__main__':
     
+    # Root of the TI_STP_TIDL checkout; set the TIDL_ROOT environment variable.
+    TIDL_ROOT = os.environ.get('TIDL_ROOT', '.')
     tidl = TIDL_IMPORT()
     
-    #tidl_lib_untar_path = tidl.untar_file('/home/prudhvi/Documents/tidl/TI_STP_TIDL/tidl_lib.tar.gz', '/home/prudhvi/Documents/tidl/TI_STP_TIDL')
+    #tidl_lib_untar_path = tidl.untar_file(TIDL_ROOT + '/tidl_lib.tar.gz', '<TIDL_ROOT>')
     #tidl.set_tidllib_base_path(tidl_lib_untar_path)
-    #c7x_untar_path = tidl.untar_file('/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl.tar.gz', '/home/prudhvi/Documents/tidl/TI_STP_TIDL')
+    #c7x_untar_path = tidl.untar_file(TIDL_ROOT + '/c7x-mma-tidl.tar.gz', '<TIDL_ROOT>')
     #tidl.set_c7x_base_path(c7x_untar_path)
     
-    tidl.set_c7x_base_path('/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/')
+    tidl.set_c7x_base_path(TIDL_ROOT + '/c7x-mma-tidl/')
     
-    #firmware_untar_path = tidl.untar_file('/home/prudhvi/Documents/tidl/TI_STP_TIDL/firmware.tar.gz', '/home/prudhvi/Documents/tidl/TI_STP_TIDL')
+    #firmware_untar_path = tidl.untar_file(TIDL_ROOT + '/firmware.tar.gz', '<TIDL_ROOT>')
     #tidl.set_tidllib_base_path(firmware_untar_path)
-    tidl.update_config_abs_path('/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/ti_dl/test/testvecs/config/import/unitTest/caffe/tidl_import_avg_pool_ip.txt')
+    tidl.update_config_abs_path(TIDL_ROOT + '/c7x-mma-tidl/ti_dl/test/testvecs/config/import/unitTest/caffe/tidl_import_avg_pool_ip.txt')
     
-    #tidl.create_set_json_config_data('/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/ti_dl/test/testvecs/config/import/unitTest/caffe/tidl_import_avg_pool_ip.txt')
+    #tidl.create_set_json_config_data(TIDL_ROOT + '/c7x-mma-tidl/ti_dl/test/testvecs/config/import/unitTest/caffe/tidl_import_avg_pool_ip.txt')
     '''
     tidl.get_path_with_var("inputNetFile")
     tidl.get_path_with_var("inputParamsFile")
@@ -250,6 +256,6 @@ if __name__ == '__main__':
     tidl.get_path_with_var("inData")
     '''
     tidl.set_pc_dsp_dot_out()
-    tidl.tidl_import_func('/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/ti_dl/utils/tidlModelImport/out/tidl_model_import.out',
-                          '/home/prudhvi/Documents/tidl/TI_STP_TIDL/c7x-mma-tidl/ti_dl/test/testvecs/config/import/unitTest/caffe/tidl_import_avg_pool_ip.txt')
+    tidl.tidl_import_func(TIDL_ROOT + '/c7x-mma-tidl/ti_dl/utils/tidlModelImport/out/tidl_model_import.out',
+                          TIDL_ROOT + '/c7x-mma-tidl/ti_dl/test/testvecs/config/import/unitTest/caffe/tidl_import_avg_pool_ip.txt')
     

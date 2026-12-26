@@ -6,6 +6,7 @@ import threading
 import traceback
 import time
 import subprocess
+import sys
 from multiprocessing import Process
 import re
 
@@ -52,7 +53,7 @@ class Ping(ListenerV3):
                             error_message = f"Packet loss detected: {packet_loss}%"
                             print(error_message)
                             logger.error(error_message)
-                            raise Exception(error_message)
+                            raise AssertionError(error_message)
                         else:
                             print("No packet loss has been occured\n")
                             logger.info("No Packet loss has been detected\n")
@@ -82,28 +83,35 @@ class Ping(ListenerV3):
             _type_: null
         """
         
-        if interface_name is None:
+        if sys.platform == 'win32':
+            # Windows ping: -n count, -l packet size, -S source address
+            # (interface_name is the local IP address to ping from)
+            if interface_name is None:
+                ping_command = "ping -n "+count+" -l "+packet_size+" "+dut_ip_address
+            else:
+                ping_command = "ping -n "+count+" -l "+packet_size+" -S "+interface_name+" "+dut_ip_address
+        elif interface_name is None:
 
             ping_command = "ping  -c "+count+" -s "+packet_size+" "+dut_ip_address
 
         else:
             ping_command = "ping  -c "+count+" -s "+packet_size+" -I "+interface_name+" "+dut_ip_address
 
+        uniProc = None
         try:
             print(f"Command built: {ping_command}", flush=True)
             logger.info(f"Command built: {ping_command}")
 
-            uniProc = subprocess.Popen(ping_command,shell=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+            uniProc = subprocess.Popen(ping_command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
             start_time = time.time()
             ping_output = []
             while True:
                 # Check if the process has exceeded the timeout
                 if time.time() - start_time > timeout:
-                    # print("Timeout reached. Terminating the subprocess.")
                     logger.error("Timeout reached. Terminating the subprocess.")
-                    uniProc.kill()
                     uniProc.terminate()
+                    uniProc.kill()
                     break
                 
                 
@@ -123,19 +131,24 @@ class Ping(ListenerV3):
                 error_message = uniProc.stderr.read().strip()
                 print(f"Error: {error_message}")
                 logger.error(f"Error: {error_message}")
+                raise AssertionError(
+                    f"Ping to {dut_ip_address} failed with return code "
+                    f"{uniProc.returncode}: {error_message}")
             else:
                 # print("Ping test completed successfully.")
                 logger.info("Ping test completed successfully.")
                 # Analyze the last few lines for packet loss
             self._check_for_ping_loss(ping_output)
 
+        except AssertionError:
+            raise
         except Exception as e:
             print(f"An exception occurred: {e}")
             logger.error(f"An exception occurred: {e}")
-            raise AssertionError("An exception error occured")
+            raise AssertionError(f"An exception error occured: {e}") from e
         
         finally:
-            if uniProc.returncode is not None and uniProc.returncode != 0:
+            if uniProc is not None and uniProc.returncode is not None and uniProc.returncode != 0:
                 print(f"Subprocess failed with return code {uniProc.returncode}.")
                 logger.error(f"Subprocess failed with return code {uniProc.returncode}.")
             else:
@@ -168,24 +181,18 @@ class Iperf(ListenerV3):
 
 
     """
-    # create a object for the DUT interface and use it for the uart communication
-    # dut = Dut()
+    def __init__(self):
+        super().__init__()
+        self.dut_object = None
+        self._server_process = None
+
     @keyword('SET DUT FOR IPERF')
-    def set_dut_for_iperf(self,object_name:object):
+    def set_dut_for_iperf(self, object_name: object):
         """
-
         Args:
-            object_name (object): The name of the object of DUT which needs to be passed to the Iperf module
-
+            object_name (object): The name of the DUT object to use for UART communication
         """
-        try:
-
-            self.dut_object = object_name
-
-        except Exception as e:
-
-            print(f"\n{traceback.format_exc()}\n")
-            return e
+        self.dut_object = object_name
 
     @keyword('RUN_IPERF_SERVER')
     def run_iperf_server(self):
@@ -216,12 +223,10 @@ class Iperf(ListenerV3):
                 print('  MegaBytes per second (MB/s)  {0}'.format(result.received_MB_s))
                 print('')
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
 
-            
-        
     @keyword('RUN_IPERF_CLIENT')
     def run_iperf_client(self,host_ip_address:str):
         """This method runs the Iperf Client on the Host machione with help of Iperf library
@@ -259,14 +264,12 @@ class Iperf(ListenerV3):
                 print('  KiloBytes per second (kB/s)  {0}'.format(result.sent_kB_s))
                 print('  MegaBytes per second (MB/s)  {0}'.format(result.sent_MB_s))
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
-
+            raise
 
     # * ---------PRIVATE METHODS
-    @staticmethod
-    def _start_server(self,server_count:int):
+    def _start_server(self, server_count: int):
         """This method is to start the server on the Host machine
 
         Args:
@@ -280,13 +283,11 @@ class Iperf(ListenerV3):
                 self.run_iperf_server()
                 server_count = server_count-1
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
 
-
-    @staticmethod
-    def _send_iperf_client_cmd(self,client_command:str,expected_string:str,client_cmd_count:int):
+    def _send_iperf_client_cmd(self, client_command: str, expected_string: str, client_cmd_count: int):
         """_summary_
 
         Args:
@@ -304,36 +305,43 @@ class Iperf(ListenerV3):
                 self.dut_object.expect_string_at_uart_port("iperf Done",20)
                 client_cmd_count = client_cmd_count-1
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
-
+            raise
 
     @keyword('START IPERF SERVER')
-    def start_iperf_server(self,count:int):
+    def start_iperf_server(self, count: int):
         """Method to start the iperf server in the TEE (Host Machine)
 
         Args:
             count (int): count of how many times we need to start the server
-
         """
         try:
             print("Starting the iperf server on Host Machine.....")
-            print("The count for iperf server is ==>",count)
-            # global server_thread
-            # server_thread = threading.Thread(target=Iperf._start_server,args=(self,count,))
-            # server_thread.start()
-            global server_process
-            server_process = Process(target=Iperf._start_server,args=(self,count))
-            server_process.start()
+            print("The count for iperf server is ==>", count)
+            self._server_process = Process(target=self._start_server, args=(count,))
+            self._server_process.start()
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
 
 
          
 
+
+    @keyword('JOIN SERVER THREAD')
+    def join_thread(self):
+        """Wait for the iperf server started by START IPERF SERVER to finish.
+
+        Returns immediately when no server was started or it has already ended.
+
+        Usage:
+            IPERF.JOIN SERVER THREAD
+        """
+        if self._server_process is not None:
+            self._server_process.join()
+            logger.info("The iperf server process on the host machine has finished")
 
     @keyword('SEND IPERF CLIENT COMMAND')
     def send_iperf_client_command(self,iperf_client_command:str,expected_string:str,count:int):
@@ -354,35 +362,17 @@ class Iperf(ListenerV3):
                 self.dut_object.expect_string_at_uart_port("iperf Done",20)
                 count = count-1
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
-        
+            raise
+
         finally:
-            if(server_process.is_alive()):
-                logger.info("The server process is still alive")
-                logger.info("Terminating the Iperf server Process")
-            #Kill the iperf server process since client operation is finished or aborted
-                server_process.terminate()
-                server_process.kill()
-
-    
-    @keyword('JOIN SERVER THREAD')
-    def join_thread(self):
-        """This method is used to join the thread of the server start 
-
-        Raises:
-            e: exception when issue with join thread
-
-
-        """
-        try:
-            # server_thread.join()
-            print("server thread on the host machine has been finished")
-
-        except Exception as e:
-            print(f"\n{traceback.format_exc()}\n")
-            raise e
+            if self._server_process is not None and self._server_process.is_alive():
+                logger.info("Terminating the Iperf server process")
+                self._server_process.terminate()
+                self._server_process.join(timeout=5)
+                if self._server_process.is_alive():
+                    self._server_process.kill()
 
 
     @keyword('START IPERF SERVER ON DUT')
@@ -399,9 +389,9 @@ class Iperf(ListenerV3):
             print("The expected string from the sent command is << "+expected_string+" >>")
             self.dut_object.send_command_and_verify(server_command,expected_string,timeout)
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
 
 
     @keyword('RUN IPERF CLIENT ON HOST DEVICE')
@@ -417,9 +407,9 @@ class Iperf(ListenerV3):
             while count:
                 self.run_iperf_client(dut_ip_address)
                 count = count-1
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
 
     @keyword('TERMINATE SERVER PROCESS ON TEE')
     def terminate_server_process_on_tee(self,terminate_command:str,expected_string:str,timeout:int):
@@ -434,9 +424,9 @@ class Iperf(ListenerV3):
             logger.info("The command to terminate server process on DUT is << "+terminate_command+" >>")
             self.dut_object.send_command_and_verify(terminate_command,expected_string,timeout)
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
 
 
     
@@ -460,7 +450,7 @@ class Iperf(ListenerV3):
                     iperf_client_command = "iperf3 -c "+tee_ip_address
                     print("sent command to DUT is "+iperf_client_command)
                     expected_string = "Connecting to host "+tee_ip_address
-                    server_thread = threading.Thread(target=Iperf._start_server,args=(self,count,))
+                    server_thread = threading.Thread(target=self._start_server, args=(count,))
                     
     
                     server_thread.start()
@@ -487,45 +477,210 @@ class Iperf(ListenerV3):
 
             return status    
         
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
+
+
+
+
 
 
 if __name__ == '__main__':
+    # Verification of every Ping and Iperf keyword. A fake DUT replaces the
+    # UART connection and iperf3.Server/Client are replaced by stand-ins, so
+    # no hardware or iperf3 library is needed. PING DUT uses the loopback
+    # address with the host's ping command.
+    # Run with:  python3 ethernet_performance.py
+    import shutil
+    from types import SimpleNamespace
 
-    # server = Iperf()
+    class FakeDut:
+        """Records commands, like Dut over UART."""
 
-    # server.run_iperf_server(2)
+        def __init__(self) -> None:
+            self.commands = []
 
-    # client = Iperf()
+        def send_command_and_verify(self, command, check_string=None, timeout=None):
+            self.commands.append(("send", command, check_string, timeout))
 
-    # client.run_iperf_client(20,"172.24.227.223")
+        def expect_string_at_uart_port(self, expected_string, timeout=None):
+            self.commands.append(("expect", expected_string, timeout))
 
+    # ---- Ping ----
+    ping = Ping()
+    if shutil.which("ping"):
+        ping.ping_dut("127.0.0.1", None, "32", "2", 15)
+        print("[PASS] PING DUT passes for a reachable address")
+        ping.ping_dut("127.0.0.1", "lo", "32", "2", 15)
+        print("[PASS] PING DUT accepts an interface name")
+        try:
+            ping.ping_dut("192.0.2.1", None, "32", "1", 4)
+            raise RuntimeError("expected AssertionError for an unreachable address")
+        except AssertionError as err:
+            assert "failed" in str(err) or "exception" in str(err), err
+            print("[PASS] PING DUT fails for an unreachable address")
+    else:
+        print("[SKIP] PING DUT checks (ping command not installed)")
+    # Command line per platform, with the process start replaced
+    import subprocess as _subprocess
+    import sys as _sys
+    built = []
 
-    ping_test = Ping()
-    ping_test.ping_dut("192.168.1.26","enx207bd24668d2","1000","5")
-    # ping_test.ping_dut_with_interface("enx207bd24668d2","192.168.1.26","1000","20")
-    # iperf_test = Iperf()
+    class _FakeProc:
+        returncode = 0
+        stdout = iter(["2 packets transmitted, 2 received, 0% packet loss\n"])
+        stderr = iter([])
 
-    # iperf_test.dut.connect_to_uart_port("/dev/ttyUSB0")
+        def poll(self):
+            return 0
 
-    # # iperf_test.send_command_and_verify('\x03',"am64xx-evm",20)
+        def wait(self, *a, **k):
+            return 0
 
-    # # iperf_test.test_iperf("am64xx-evm","server","10.24.68.136","172.24.227.223",10)
+        def communicate(self, *a, **k):
+            return ("", "")
 
-    # time.sleep(10)
+        def kill(self):
+            pass
 
-    # # iperf_test.test_iperf("am64xx-evm","client","10.24.68.136","172.24.227.223",10)
+    _real_popen, _real_platform = _subprocess.Popen, _sys.platform
+    try:
+        _subprocess.Popen = lambda cmd, *a, **k: (built.append(cmd), _FakeProc())[1]
+        for platform, expected in (
+                ("win32", ["ping -n 3 -l 64 192.0.2.5", "ping -n 3 -l 64 -S 192.0.2.9 192.0.2.5"]),
+                ("linux", ["ping  -c 3 -s 64 192.0.2.5", "ping  -c 3 -s 64 -I eth0 192.0.2.5"])):
+            _sys.platform = platform
+            built.clear()
+            for iface in (None, "192.0.2.9" if platform == "win32" else "eth0"):
+                try:
+                    Ping().ping_dut("192.0.2.5", iface, "64", "3", 5)
+                except Exception:
+                    pass   # only the command line matters here
+            assert built[:2] == expected, (platform, built)
+            print(f"[PASS] PING DUT builds the {platform} command line")
+    finally:
+        _subprocess.Popen, _sys.platform = _real_popen, _real_platform
+    ping._check_for_ping_loss(["2 packets transmitted, 2 received, 0% packet loss"])
+    print("[PASS] 0% packet loss is accepted")
+    try:
+        ping._check_for_ping_loss(["2 packets transmitted, 1 received, 50% packet loss"])
+        raise RuntimeError("expected AssertionError for packet loss")
+    except AssertionError as err:
+        assert "50%" in str(err), err
+        print("[PASS] packet loss raises AssertionError")
 
-    # iperf_test.start_iperf_server(5)
+    # ---- Iperf ----
+    iperf = Iperf()
+    assert iperf.dut_object is None and iperf._server_process is None
+    print("[PASS] a new Iperf has no DUT and no server process")
+    dut = FakeDut()
+    assert iperf.set_dut_for_iperf(dut) is None and iperf.dut_object is dut
+    print("[PASS] SET DUT FOR IPERF stores the DUT object")
 
-    # iperf_test.send_iperf_client_command("iperf3 -c 10.24.68.136","Connecting to host 10.24.68.136",5)
+    # Keywords that talk to the DUT
+    iperf.start_iperf_server_on_dut("iperf3 -s", "Server listening on", 10)
+    assert dut.commands[-1] == ("send", "iperf3 -s", "Server listening on", 10)
+    print("[PASS] START IPERF SERVER ON DUT sends the server command")
+    iperf.terminate_server_process_on_tee("\x03", "root@", 20)
+    assert dut.commands[-1] == ("send", "\x03", "root@", 20)
+    print("[PASS] TERMINATE SERVER PROCESS ON TEE sends the terminate command")
 
-    # iperf_test.join_thread()
+    # Keywords that use the host iperf3 library, with stand-ins
+    class StubServer:
+        bind_address, port = "0.0.0.0", 5201
 
+        def run(self):
+            return SimpleNamespace(error=None, remote_host="192.0.2.9", remote_port=1,
+                                   time="now", received_bytes=1, received_bps=1,
+                                   received_kbps=1, received_Mbps=1, received_kB_s=1,
+                                   received_MB_s=1)
 
+    class StubClient:
+        duration = server_hostname = port = None
 
+        def run(self):
+            return SimpleNamespace(error=None, time="now", sent_bytes=1, retransmits=0,
+                                   local_cpu_total=1.0, sent_bps=1, sent_kbps=1,
+                                   sent_Mbps=1, sent_kB_s=1, sent_MB_s=1)
 
+    real_server, real_client = iperf3.Server, iperf3.Client
+    iperf3.Server, iperf3.Client = StubServer, StubClient
+    try:
+        iperf.run_iperf_server()
+        print("[PASS] RUN_IPERF_SERVER runs the server")
+        iperf.run_iperf_client("192.0.2.9")
+        print("[PASS] RUN_IPERF_CLIENT runs the client")
+        calls = []
+        iperf.run_iperf_client = lambda address: calls.append(address)
+        iperf.run_iperf_client_on_host_device("192.0.2.9", 3)
+        assert calls == ["192.0.2.9"] * 3
+        print("[PASS] RUN IPERF CLIENT ON HOST DEVICE runs the client the requested number of times")
+        del iperf.run_iperf_client
+    finally:
+        iperf3.Server, iperf3.Client = real_server, real_client
 
+    # START IPERF SERVER / JOIN SERVER THREAD / cleanup in SEND IPERF CLIENT COMMAND
+    iperf.join_thread()
+    print("[PASS] JOIN SERVER THREAD returns when no server was started")
+    dut.commands.clear()
+    iperf.send_iperf_client_command("iperf3 -c 192.0.2.9", "Connecting to host", 2)
+    assert dut.commands == [("send", "iperf3 -c 192.0.2.9", "Connecting to host", 10),
+                            ("expect", "iperf Done", 20)] * 2, dut.commands
+    print("[PASS] SEND IPERF CLIENT COMMAND works when no server was started")
 
+    sleeper = Iperf()
+    sleeper.set_dut_for_iperf(FakeDut())
+    sleeper._server_process = Process(target=time.sleep, args=(60,))
+    sleeper._server_process.start()
+    assert sleeper._server_process.is_alive()
+    print("[PASS] a host server process can be tracked on the object")
+    other = Iperf()
+    assert other._server_process is None
+    print("[PASS] a second Iperf object does not share the server process")
+    sleeper.send_iperf_client_command("iperf3 -c 192.0.2.9", "Connecting to host", 1)
+    assert not sleeper._server_process.is_alive()
+    print("[PASS] SEND IPERF CLIENT COMMAND terminates the server process afterwards")
+
+    quick = Iperf()
+    quick._server_process = Process(target=time.sleep, args=(0.5,))
+    quick._server_process.start()
+    quick.join_thread()
+    assert not quick._server_process.is_alive()
+    print("[PASS] JOIN SERVER THREAD waits for the server process to finish")
+
+    # START IPERF SERVER itself: runs the object's own _start_server in a process
+    started = Iperf()
+    started.start_iperf_server(0)  # a count of 0 makes the server loop end at once
+    started.join_thread()
+    assert started._server_process is not None and not started._server_process.is_alive()
+    assert started._server_process.exitcode == 0, started._server_process.exitcode
+    print("[PASS] START IPERF SERVER starts the host server process and it ends cleanly")
+
+    # TEST_IPERF in both modes, with the host side stubbed out
+    class StubbedIperf(Iperf):
+        """Iperf with the host-side iperf3 calls replaced."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.client_runs = []
+            self.server_runs = 0
+
+        def run_iperf_server(self):
+            self.server_runs += 1
+
+        def run_iperf_client(self, host_ip_address):
+            self.client_runs.append(host_ip_address)
+
+    stubbed = StubbedIperf()
+    stubbed.set_dut_for_iperf(FakeDut())
+    assert stubbed.test_iperf("am64xx-evm", "server", "192.0.2.1", "192.0.2.9", 2) == "iperf_success"
+    assert stubbed.dut_object.commands[0] == ("send", "iperf3 -c 192.0.2.1", "Connecting to host 192.0.2.1", 10)
+    print("[PASS] TEST_IPERF in server mode drives the DUT client")
+    assert stubbed.test_iperf("am64xx-evm", "client", "192.0.2.1", "192.0.2.9", 2) == "iperf_success"
+    assert stubbed.client_runs == ["192.0.2.9"] * 2
+    print("[PASS] TEST_IPERF in client mode drives the host client")
+    assert stubbed.test_iperf("am64xx-evm", "other", "192.0.2.1", "192.0.2.9", 1) == "iperf_fail"
+    print("[PASS] TEST_IPERF reports iperf_fail for an unknown mode")
+
+    print("\nAll Ping and Iperf checks passed")

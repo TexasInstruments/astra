@@ -1,6 +1,6 @@
 """
-UartInterface is responsible for the handling Serial Communication between devices over UART.
-It is creating the Serial object and closing the connection with proper exception handling.
+EthernetInterface provides Robot Framework keywords for querying network interface
+information (IP addresses) from a DUT via UART or from captured RTOS logs.
 """
 
 import re
@@ -31,14 +31,7 @@ class EthernetInterface(ListenerV3):  # pylint: disable = too-many-instance-attr
             object_name (object): The name of the object of DUT which needs to be passed to the Network module
 
         """
-        try:
-
-            self.dut_object = object_name
-
-        except Exception as e:
-
-            print(f"\n{traceback.format_exc()}\n")
-            return e
+        self.dut_object = object_name
 
     @keyword('GET IP ADDRESS FROM PORT')
     def get_ip_address_from_port(self, port_name: str,expected_string: str):
@@ -80,9 +73,10 @@ class EthernetInterface(ListenerV3):  # pylint: disable = too-many-instance-attr
                 raise ValueError(f"No IP address found for port {port_name}")
 
 
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
+
     @keyword('GET IP ADDRESS FROM RTOS PORT')
     def get_ip_addr_from_rtos_port(self,expected_string:any,count:int,timeout:float=60):
         """This methos is used for extracting the IP addresses available for an device running an RTOS application.
@@ -96,33 +90,22 @@ class EthernetInterface(ListenerV3):  # pylint: disable = too-many-instance-attr
             GET IP ADDRESS FROM RTOS PORT    | Network is Up..  |   ${IP_COUNT} |   ${TIMEOUT} 
                     checks for expected  string while waiting for 20 s
         """
-        # Regular expression pattern to extract IP addresses for a given port, excluding 0.0.0.0
         try:
-        
             ifconfig_output = self.dut_object.expect_string_at_uart_port(expected_string, timeout)
 
-            # pattern = rf'{re.escape(matching_string)}. *? IF UP Event Local interface IP:(?!0\.0\.0\.0)\s(\d+\.\d+\.\d+\.\d+)'
-            # pattern = rf'[0-9]+(?:\.[0-9]+){3}'
-            # Find all matching IP addresses for the given 
-            # ipv4_extract_pattern = "((?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?\.){3}(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)))"
-            # ipv4_extract_pattern = r"(?!(?:0\.){3}0)((?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
-            # ipv4_extract_pattern = "(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
             ipv4_extract_pattern = r'((?!(?:0\.0\.0\.0))(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))'
-            # logger.info(ipv4_extract_pattern)
-            # logger.console(ipv4_extract_pattern)
             matches = re.findall(ipv4_extract_pattern, ifconfig_output, re.DOTALL)
             logger.info(matches)
             logger.console(matches)
 
-            # Check if we have IP address for given count
             if len(matches) >= count:
-                return matches[:count]  # Return only the IP addresses
+                return matches[:count]
             else:
                 raise ValueError(f"Expected {count} IP addresses for port, but found {len(matches)}")
-            
-        except Exception as e:
+
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
+            raise
 
     @keyword('GET IP ADDRESS FROM RTOS LOG')
     def get_ip_addr_from_rtos_log(self,log_output:any,count:int):
@@ -153,78 +136,91 @@ class EthernetInterface(ListenerV3):  # pylint: disable = too-many-instance-attr
             else:
                 raise ValueError(f"Expected {count} IP addresses for port, but found {len(matches)}")
             
-        except Exception as e:
+        except Exception:
             print(f"\n{traceback.format_exc()}\n")
-            raise e
-
-
-
+            raise
 
     #* --------CLASS METHODS
 
-    def __init__(self): #pylint:disable = useless-parent-delegation
+    def __init__(self):
         super().__init__()
-        
+        self.dut_object = None
 
-if __name__ == '__main__':    # Sample usage
-    
-    
-    ifconfig_output = ''' 
+if __name__ == '__main__':
+    # Verification of every EthernetInterface keyword. A fake DUT object stands
+    # in for the UART connection, so no hardware is needed.
+    # Run with:  python3 ethernet_interface.py
+    rtos_log = """
+        [0]Enet IF UP Event. Local interface IP:0.0.0.0
+        [1]Enet IF UP Event. Local interface IP:0.0.0.0
+        Enet IF UP Event. Local interface IP:192.0.2.10*
+        Enet IF UP Event. Local interface IP:192.0.2.11*
+        Enet IF UP Event. Local interface IP:198.51.100.15*
+        Network is UP ...
+    """
 
-       Open MAC port 2
-       IcssgUtils_checkPortMode:1007
-       Icssg_ioctlPortLinkCfg:2576
-       Icssg_ioctl_handler_ENET_PER_IOCTL_OPEN_PORT_LINK:399
-       Icssg_ioctl:1320
-       EnetPer_ioctl:1394
-       Enet_ioctl:1057
-       EnetApp_enablePorts() failed to open MAC port: -3
-       Starting lwIP, local interface IP is dhcp-enabled
-       [LWIPIF_LWIP] NETIF INIT SUCCESS
-       Host MAC address-0 : 1c:63:49:1a:da:94
-       [LWIPIF_LWIP] Enet has been started successfully
-       [0]Enet IF UP Event. Local interface IP:0.0.0.0
-       [LWIPIF_LWIP] NETIF INIT SUCCESS
-       Host MAC address-1 : 70:ff:76:1f:41:94
-       [1]Enet IF UP Event. Local interface IP:0.0.0.0
-       [LWIPIF_LWIP] NETIF INIT SUCCESS
-       Host MAC address-2 : 70:ff:76:1f:41:95
-       [2]Enet IF UP Event. Local interface IP:0.0.0.0
-       [LWIPIF_LWIP] NETIF INIT SUCCESS
-       Host MAC address-3 : 70:ff:76:1f:41:96
-       [3]Enet IF UP Event. Local interface IP:0.0.0.0
-       [0]Waiting for network UP ...
-       [1]Waiting for network UP ...
-       Icssg_handleLinkUp:2642
-       Icssg_handleLinkUp:2642
-       [0]Network Link UP Event
-       [1]Network Link UP Event
-       [2]Waiting for network UP ...
-       [3]Waiting for network UP ...
-       [0]Waiting for network UP ...
-       [1]Waiting for network UP ...
-       Enet IF UP Event. Local interface IP:192.168.1.10*
-       [2]Waiting for network UP ...
-       Enet IF UP Event. Local interface IP:192.168.1.11*
-       [3]Waiting for network UP ...
-       Enet IF UP Event. Local interface IP:192.168.1.15*
-       [2]Waiting for network UP ...
-       [3]Waiting for network UP ...
-       Enet IF UP Event. Local interface IP:10.168.1.11*
-       [2]Waiting for network UP ...
-       [3]Waiting for network UP ...
-       Network is UP ...
-       [IPC RPMSG ECHO] Main core start !!!'''
+    class FakeDut:
+        """Records commands and replays a canned reply, like Dut over UART."""
 
-    ef = EthernetInterface()
+        def __init__(self, reply: str) -> None:
+            self.reply = reply
+            self.commands = []
 
+        def send_command_and_verify(self, command, check_string=None, timeout=None):
+            self.commands.append((command, check_string, timeout))
+            return self.reply
+
+        def expect_string_at_uart_port(self, expected_string, timeout=None):
+            self.commands.append(("expect", expected_string, timeout))
+            return self.reply
+
+    ethernet = EthernetInterface()
+
+    # SET DUT FOR NETWORK: a fresh object has no DUT, and the keyword stores it
+    assert ethernet.dut_object is None
+    print("[PASS] a new EthernetInterface has no DUT")
+    for keyword_call, args in ((ethernet.get_ip_address_from_port, ("eth0", "root@")),
+                               (ethernet.get_ip_addr_from_rtos_port, ("Local interface IP", 1))):
+        try:
+            keyword_call(*args)
+            raise RuntimeError("expected an error without a DUT")
+        except (AttributeError, AssertionError, ValueError, RuntimeError) as err:
+            assert not isinstance(err, RuntimeError) or "expected an error" not in str(err)
+    print("[PASS] keywords that need a DUT fail before SET DUT FOR NETWORK")
+    dut = FakeDut("eth0: inet 192.0.2.55  netmask 255.255.255.0")
+    assert ethernet.set_dut_for_network(dut) is None
+    assert ethernet.dut_object is dut
+    print("[PASS] SET DUT FOR NETWORK stores the DUT object")
+
+    # GET IP ADDRESS FROM PORT
+    address = ethernet.get_ip_address_from_port("eth0", "root@am64xx-evm:~#")
+    assert "192.0.2.55" in str(address), address
+    assert dut.commands[-1][0] == "ifconfig eth0" and dut.commands[-1][2] == 20
+    print("[PASS] GET IP ADDRESS FROM PORT sends ifconfig and returns the address")
+    ethernet.set_dut_for_network(FakeDut("eth1: no address assigned"))
     try:
-    # Replace 'Enet IF UP Event' with the actual port name to match
-        # print(ifconfig_output)
-        ip_addresses = ef.get_ip_addr_from_rtos_log(ifconfig_output,4)
-        print("Extracted IP Addresses:", ip_addresses[0])
-        print("Extracted IP Addresses:", ip_addresses[1])
-        print("Extracted IP Addresses:", ip_addresses[2])
-        print("Extracted IP Addresses:", ip_addresses[3])
-    except ValueError as e:
-        print(e)
+        ethernet.get_ip_address_from_port("eth1", "root@")
+        raise RuntimeError("expected ValueError for no address")
+    except ValueError as err:
+        assert "eth1" in str(err), err
+        print("[PASS] GET IP ADDRESS FROM PORT raises when the port has no address")
+
+    # GET IP ADDRESS FROM RTOS LOG: 0.0.0.0 is skipped, count is honoured
+    assert ethernet.get_ip_addr_from_rtos_log(rtos_log, 3) == [
+        "192.0.2.10", "192.0.2.11", "198.51.100.15"]
+    print("[PASS] GET IP ADDRESS FROM RTOS LOG skips 0.0.0.0 and returns the addresses")
+    assert ethernet.get_ip_addr_from_rtos_log(rtos_log, 2) == ["192.0.2.10", "192.0.2.11"]
+    print("[PASS] GET IP ADDRESS FROM RTOS LOG returns only the requested count")
+    try:
+        ethernet.get_ip_addr_from_rtos_log(rtos_log, 4)
+        raise RuntimeError("expected ValueError for too few addresses")
+    except ValueError as err:
+        assert "found 3" in str(err), err
+        print("[PASS] GET IP ADDRESS FROM RTOS LOG raises when fewer addresses are found")
+
+    # GET IP ADDRESS FROM RTOS PORT: waits for the string on the DUT, then extracts
+    ethernet.set_dut_for_network(FakeDut(rtos_log))
+    assert ethernet.get_ip_addr_from_rtos_port("Network is UP", 2) == ["192.0.2.10", "192.0.2.11"]
+    print("[PASS] GET IP ADDRESS FROM RTOS PORT waits for the string and returns the addresses")
+
+    print("\nAll EthernetInterface checks passed")

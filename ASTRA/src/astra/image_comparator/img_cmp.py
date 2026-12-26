@@ -282,7 +282,7 @@ class ImageComparator:
             
             # Handle cases with no features
             if des1 is None or des2 is None or len(kp1) == 0 or len(kp2) == 0:
-                logger.warning("No features detected in one or both images")
+                logger.warn("No features detected in one or both images")
                 return 0.0
             
             # Match features using Brute Force Matcher
@@ -332,8 +332,8 @@ if __name__ == '__main__':
     ic = ImageComparator()
     
     # Example paths (update these with your actual image paths)
-    img1_path = '/home/prudhvi/Downloads/Delete/output.jpeg'
-    img2_path = '/home/prudhvi/Downloads/Delete/output.jpeg'
+    img1_path = 'output.jpeg'
+    img2_path = 'output.jpeg'
     
     try:
         # Test 1: Compare images with default threshold
